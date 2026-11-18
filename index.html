@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spotify Data Structures Explorer | S.Y. B.Tech Exhibition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       MAIN APPLICATION WRAPPER
+       ========================================================================= -->
+  <div class="app-layout">
+
+    <!-- TOP HEADER & NAVIGATION -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="spotify-logo-mark">
+          <svg viewBox="0 0 24 24" class="spotify-icon" width="32" height="32" fill="currentColor">
+            <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.503 17.306c-.218.357-.681.47-1.037.252-2.846-1.74-6.429-2.134-10.65-1.17-.406.094-.814-.158-.908-.565-.094-.407.158-.814.565-.908 4.629-1.057 8.583-.612 11.778 1.348.356.218.47.68.252 1.043zm1.47-3.266c-.275.446-.86.588-1.306.313-3.259-2.003-8.228-2.584-12.083-1.413-.502.152-1.035-.133-1.187-.636-.152-.502.133-1.034.636-1.187 4.407-1.337 9.882-.693 13.627 1.616.446.275.588.86.313 1.307zm.126-3.413c-3.908-2.321-10.354-2.535-14.103-1.396-.598.182-1.233-.16-1.414-.757-.182-.598.16-1.233.757-1.414 4.307-1.307 11.414-1.06 15.894 1.601.538.319.715 1.018.396 1.556-.319.539-1.018.716-1.53.41z"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1 class="app-title">Spotify Data Structures Explorer</h1>
+          <div class="header-badges">
+            <span class="badge-college">ZEAL COLLEGE OF ENGINEERING AND RESEARCH, PUNE</span>
+            <span class="badge-activity">Activity 3 • S.Y. B.Tech Computer Engineering</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="sound-toggle" class="btn-sound-toggle" title="Toggle UI sound synthesis">🔊 Sound: On</button>
+        <button id="btn-open-inbox" class="btn-inbox" title="Notification Queue Inbox">
+          🔔 Alerts
+          <span id="notif-unread-count" class="badge-unread">3</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-tabs-bar">
+      <button class="nav-tab active" data-target="tab-graph">
+        <span class="tab-number">1</span>
+        <span class="tab-label">Social Graph</span>
+        <span class="tab-ds-tag">DirectedGraph</span>
+      </button>
+      <button class="nav-tab" data-target="tab-feed">
+        <span class="tab-number">2</span>
+        <span class="tab-label">Home Feed</span>
+        <span class="tab-ds-tag">Max-Heap</span>
+      </button>
+      <button class="nav-tab" data-target="tab-queue">
+        <span class="tab-number">3</span>
+        <span class="tab-label">Play Queue & Alerts</span>
+        <span class="tab-ds-tag">DLL & FIFO Queue</span>
+      </button>
+      <button class="nav-tab" data-target="tab-playlist">
+        <span class="tab-number">4</span>
+        <span class="tab-label">Playlist Editor</span>
+        <span class="tab-ds-tag">Undo/Redo Stack</span>
+      </button>
+      <button class="nav-tab" data-target="tab-arch">
+        <span class="tab-number">5</span>
+        <span class="tab-label">Architecture & Big-O</span>
+        <span class="tab-ds-tag">System Specs</span>
+      </button>
+    </nav>
+
+    <!-- =========================================================================
+         WORKSPACE VIEWS (TABS 1 TO 5)
+         ========================================================================= -->
+    <main class="main-content">
+
+      <!-- =====================================================================
+           TAB 1: SOCIAL GRAPH (DIRECTED GRAPH)
+           ===================================================================== -->
+      <section id="tab-graph" class="workspace-view active">
+        <div class="split-layout">
+          
+          <!-- LEFT PANEL: USER CONTROLS & SOCIAL ACTIONS (55%) -->
+          <div class="panel-left">
+            <div class="section-card">
+              <div class="card-header">
+                <h2>Follower & Friend Network</h2>
+                <p class="section-desc">
+                  Interactive social graph powered by a dual-hash-map adjacency list: 
+                  <code>following</code> (outgoing edges) and <code>followers</code> (incoming edges).
+                </p>
+              </div>
+
+              <!-- Edge Control Box -->
+              <div class="sub-card">
+                <h3>Edge Manipulation & Relationship Testing</h3>
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label for="graph-user-a">User A (Origin Node):</label>
+                    <select id="graph-user-a" class="form-control"></select>
+                  </div>
+                  <div class="arrow-between">➔</div>
+                  <div class="form-group flex-1">
+                    <label for="graph-user-b">User B (Target Node):</label>
+                    <select id="graph-user-b" class="form-control"></select>
+                  </div>
+                </div>
+
+                <div class="btn-group-row">
+                  <button id="btn-graph-follow" class="btn btn-primary">
+                    <span class="btn-icon-text">➕ Follow (O(1) avg)</span>
+                  </button>
+                  <button id="btn-graph-unfollow" class="btn btn-secondary">
+                    <span class="btn-icon-text">➖ Unfollow (O(1) avg)</span>
+                  </button>
+                  <button id="btn-graph-check" class="btn btn-outline">
+                    <span class="btn-icon-text">⚡ Does A Follow B? (O(1))</span>
+                  </button>
+                  <button id="btn-graph-mutual" class="btn btn-outline">
+                    <span class="btn-icon-text">👥 Mutual Friends (O(min(dA, dB)))</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Add Vertex Form -->
+              <div class="sub-card mt-3">
+                <h3>Add New Profile Node (Vertex)</h3>
+                <form id="form-add-vertex" class="form-inline">
+                  <input type="text" id="input-vertex-name" class="form-control flex-2" placeholder="e.g. Jasleen Royal, Diljit Dosanjh, Neha" required>
+                  <select id="select-vertex-type" class="form-control flex-1">
+                    <option value="user">Listener Profile</option>
+                    <option value="artist">Verified Artist</option>
+                  </select>
+                  <button type="submit" class="btn btn-primary">Add Vertex (O(1))</button>
+                </form>
+              </div>
+
+              <!-- Suggestions Section (BFS) -->
+              <div class="sub-card mt-3">
+                <div class="d-flex justify-between align-center mb-2">
+                  <h3>Friend & Artist Suggestions ("People You May Know")</h3>
+                  <span class="badge-algo">Depth-Limited BFS O(V + E)</span>
+                </div>
+                <p class="text-xs text-muted mb-3">
+                  Traverses friends-of-friends (depth = 2) from focused user and ranks unadded profiles by mutual bridge count.
+                </p>
+                <div id="graph-suggestions-box" class="suggestions-list"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- RIGHT PANEL: LIVE DS INSPECTOR (45%) -->
+          <div class="panel-right">
+            <div class="inspector-card">
+              <div class="inspector-header">
+                <div>
+                  <h3 class="inspector-title">Live Data Structure Inspector</h3>
+                  <span class="ds-name-tag">Class: DirectedGraph (Dual Map of Sets)</span>
+                </div>
+                <button class="btn btn-view-source" data-ds="graph">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  View DS Source Code
+                </button>
+              </div>
+
+              <!-- Big-O Pills -->
+              <div class="complexity-pills">
+                <span class="pill pill-green">Follow / Unfollow: O(1) avg</span>
+                <span class="pill pill-green">Lookup: O(1) avg</span>
+                <span class="pill pill-blue">Mutual: O(min(dA, dB))</span>
+                <span class="pill pill-purple">Suggestions (BFS): O(V + E)</span>
+                <span class="pill pill-gray">Space: O(V + E)</span>
+              </div>
+
+              <!-- Focus Selector -->
+              <div class="inspector-focus-bar">
+                <label for="graph-focus-user">Inspect Node In-Depth:</label>
+                <select id="graph-focus-user" class="form-control form-control-sm"></select>
+              </div>
+
+              <!-- Visual Representation Container -->
+              <div id="graph-inspector-container" class="inspector-visual-body"></div>
+
+              <!-- Operation Log -->
+              <div class="inspector-log-section">
+                <h4>Execution Metrics & Step Counter</h4>
+                <div id="graph-operation-log" class="operation-log"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 2: HOME FEED (MAX-HEAP)
+           ===================================================================== -->
+      <section id="tab-feed" class="workspace-view">
+        <div class="split-layout">
+          
+          <!-- LEFT PANEL: FEED CONTROLS & CANDIDATE TRACKS (55%) -->
+          <div class="panel-left">
+            <div class="section-card">
+              <div class="card-header">
+                <h2>Algorithmic Home Feed Ranking</h2>
+                <p class="section-desc">
+                  Simulates Spotify's personalized home feed where tracks are prioritized by relevance score (0.00 – 1.00) 
+                  backed by an array-backed binary <code>MaxHeap</code> with an index hash map for fast updates.
+                </p>
+              </div>
+
+              <!-- Top-K Extraction & Score Actions -->
+              <div class="sub-card">
+                <div class="d-flex justify-between align-center mb-2">
+                  <h3>Top-K Feed Extraction</h3>
+                  <span class="badge-algo">O(K log n)</span>
+                </div>
+                <div class="form-row align-center">
+                  <label for="select-topk-count" class="mr-2">Number of Feed Recommendations (K):</label>
+                  <select id="select-topk-count" class="form-control flex-1">
+                    <option value="3">Top 3 Tracks</option>
+                    <option value="4">Top 4 Tracks</option>
+                    <option value="5" selected>Top 5 Tracks</option>
+                  </select>
+                  <button id="btn-extract-topk" class="btn btn-primary">
+                    ⚡ Extract Top-K Feed (O(K log n))
+                  </button>
+                </div>
+              </div>
+
+              <!-- Add Candidate Track Form -->
+              <div class="sub-card mt-3">
+                <h3>Inject Candidate Song into Feed</h3>
+                <form id="form-add-candidate" class="form-grid">
+                  <div class="form-group">
+                    <label for="input-candidate-title">Track Title:</label>
+                    <input type="text" id="input-candidate-title" class="form-control" placeholder="e.g. O Maahi" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="input-candidate-artist">Artist Name:</label>
+                    <input type="text" id="input-candidate-artist" class="form-control" placeholder="e.g. Arijit Singh" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="input-candidate-score">Relevance Score (0.01 - 1.00):</label>
+                    <input type="number" id="input-candidate-score" class="form-control" min="0.01" max="1.00" step="0.01" value="0.88" required>
+                  </div>
+                  <div class="form-group d-flex align-end">
+                    <button type="submit" class="btn btn-secondary w-100">
+                      ➕ Insert Track (O(log n))
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Interactive Candidate List -->
+              <div class="sub-card mt-3">
+                <div class="d-flex justify-between align-center mb-2">
+                  <h3>Candidate Pool & Real-Time Boost Controls</h3>
+                  <span class="text-xs text-muted">Click 🔥 Boost to trigger in-place O(log n) siftUp</span>
+                </div>
+                <div id="heap-candidates-list" class="heap-track-table"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- RIGHT PANEL: LIVE DS INSPECTOR (45%) -->
+          <div class="panel-right">
+            <div class="inspector-card">
+              <div class="inspector-header">
+                <div>
+                  <h3 class="inspector-title">Live Data Structure Inspector</h3>
+                  <span class="ds-name-tag">Class: MaxHeap (Array-Backed Binary Tree)</span>
+                </div>
+                <button class="btn btn-view-source" data-ds="heap">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  View DS Source Code
+                </button>
+              </div>
+
+              <!-- Big-O Pills -->
+              <div class="complexity-pills">
+                <span class="pill pill-green">Peek Max (Root): O(1)</span>
+                <span class="pill pill-green">Extract Max: O(log n)</span>
+                <span class="pill pill-green">Insert / SiftUp: O(log n)</span>
+                <span class="pill pill-blue">Build Heap: O(n) Floyd</span>
+                <span class="pill pill-purple">Top-K: O(K log n)</span>
+              </div>
+
+              <!-- Hierarchical Binary Tree Diagram -->
+              <div class="tree-section-header">
+                <h4>Binary Max-Heap Tree Hierarchy (Parent &ge; Children)</h4>
+                <span class="text-xs text-muted">Root glowing green</span>
+              </div>
+              <div id="heap-tree-inspector" class="heap-tree-scroll-container"></div>
+
+              <!-- 0-Indexed Array Layout Underneath -->
+              <div class="tree-section-header mt-3">
+                <h4>Underlying Contiguous 0-Indexed Array Layout</h4>
+                <span class="text-xs text-muted">Left: 2i + 1 | Right: 2i + 2</span>
+              </div>
+              <div id="heap-array-inspector" class="heap-array-row"></div>
+
+              <!-- Performance Comparison Metrics -->
+              <div id="heap-metrics-card" class="heap-efficiency-card mt-3"></div>
+
+              <!-- Operation Log -->
+              <div class="inspector-log-section mt-3">
+                <h4>Heap Operations & Comparison Log</h4>
+                <div id="feed-operation-log" class="operation-log"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 3: PLAY QUEUE & NOTIFICATIONS (DLL & FIFO QUEUE)
+           ===================================================================== -->
+      <section id="tab-queue" class="workspace-view">
+        <div class="split-layout">
+          
+          <!-- LEFT PANEL: PLAYBACK QUEUE & NOTIFICATIONS CONTROLS (55%) -->
+          <div class="panel-left">
+            <div class="section-card">
+              <div class="card-header">
+                <h2>Playback Queue & Notification Delivery</h2>
+                <p class="section-desc">
+                  Continuous music playback powered by a <code>DoublyLinkedList</code> (supporting bidirectional traversal and O(1) pointer insertions) 
+                  and real-time notifications managed by a linked <code>FIFOQueue</code>.
+                </p>
+              </div>
+
+              <!-- Playback Controls -->
+              <div class="sub-card">
+                <h3>Playback Queue Controls (DoublyLinkedList)</h3>
+                <div class="playback-actions-bar">
+                  <button id="btn-play-prev" class="btn btn-secondary">
+                    ⏮ Previous Track (O(1))
+                  </button>
+                  <button id="btn-play-pause" class="btn btn-primary btn-round">
+                    ⏸
+                  </button>
+                  <button id="btn-play-next" class="btn btn-secondary">
+                    Next Track (O(1)) ⏭
+                  </button>
+                </div>
+              </div>
+
+              <!-- Add to Queue Form -->
+              <div class="sub-card mt-3">
+                <h3>Queue Insertion Engine</h3>
+                <form id="form-add-to-queue" class="form-grid">
+                  <div class="form-group">
+                    <label for="input-queue-title">Song Title:</label>
+                    <input type="text" id="input-queue-title" class="form-control" placeholder="e.g. Satranga" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="input-queue-artist">Artist:</label>
+                    <input type="text" id="input-queue-artist" class="form-control" placeholder="e.g. Arijit Singh" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="select-queue-action">Insertion Strategy:</label>
+                    <select id="select-queue-action" class="form-control">
+                      <option value="PLAY_NEXT">Play Next (Insert right after CURRENT, O(1))</option>
+                      <option value="ADD_TAIL">Add to End of Queue (Insert at TAIL, O(1))</option>
+                    </select>
+                  </div>
+                  <div class="form-group d-flex align-end">
+                    <button type="submit" class="btn btn-primary w-100">Queue Song</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Active Queue List -->
+              <div class="sub-card mt-3">
+                <div class="d-flex justify-between align-center mb-2">
+                  <h3>Active Play Queue Items</h3>
+                  <span class="badge-algo">Doubly Linked Nodes</span>
+                </div>
+                <div id="queue-track-list" class="queue-items-table"></div>
+              </div>
+
+              <!-- Notifications Queue Controls -->
+              <div class="sub-card mt-3">
+                <div class="d-flex justify-between align-center mb-2">
+                  <h3>Real-Time Alerts Engine (FIFO Queue)</h3>
+                  <span class="badge-algo">Front & Rear Linked Pointers</span>
+                </div>
+                <p class="text-xs text-muted mb-2">
+                  New notifications arrive at REAR (Enqueue O(1)) and are delivered to listeners from FRONT (Dequeue O(1)).
+                </p>
+                <div class="btn-group-row">
+                  <button id="btn-simulate-alert" class="btn btn-secondary">
+                    ⚡ Simulate Incoming Alert (Enqueue O(1))
+                  </button>
+                  <button id="btn-dequeue-alert" class="btn btn-outline">
+                    📩 Deliver Oldest Alert (Dequeue O(1))
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- RIGHT PANEL: LIVE DS INSPECTOR (45%) -->
+          <div class="panel-right">
+            <div class="inspector-card">
+              <div class="inspector-header">
+                <div>
+                  <h3 class="inspector-title">Live Data Structure Inspector</h3>
+                  <span class="ds-name-tag">Classes: DoublyLinkedList & FIFOQueue</span>
+                </div>
+                <div class="btn-group-sm">
+                  <button class="btn btn-view-source" data-ds="dll">DLL Code</button>
+                  <button class="btn btn-view-source" data-ds="queue">FIFO Code</button>
+                </div>
+              </div>
+
+              <!-- Big-O Pills -->
+              <div class="complexity-pills">
+                <span class="pill pill-green">Next / Prev: O(1)</span>
+                <span class="pill pill-green">Play Next (Insert): O(1)</span>
+                <span class="pill pill-green">Append to Tail: O(1)</span>
+                <span class="pill pill-green">Remove Node: O(1)</span>
+                <span class="pill pill-blue">FIFO Enqueue/Dequeue: O(1)</span>
+              </div>
+
+              <!-- Horizontal Doubly Linked List Pointer Diagram -->
+              <div class="tree-section-header">
+                <h4>Doubly Linked List Pointer Topology</h4>
+                <span class="text-xs text-muted">head, current, tail active indicators</span>
+              </div>
+              <div id="dll-diagram-inspector" class="dll-diagram-container"></div>
+
+              <!-- Linear FIFO Queue Diagram -->
+              <div class="tree-section-header mt-3">
+                <h4>FIFO Notification Queue Topology</h4>
+                <span class="text-xs text-muted">front (dequeue) & rear (enqueue)</span>
+              </div>
+              <div id="fifo-diagram-inspector" class="fifo-diagram-container"></div>
+
+              <!-- Operation Log -->
+              <div class="inspector-log-section mt-3">
+                <h4>Queue Pointer Operation Log</h4>
+                <div id="queue-operation-log" class="operation-log"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 4: PLAYLIST EDITOR (UNDO/REDO LIFO STACK)
+           ===================================================================== -->
+      <section id="tab-playlist" class="workspace-view">
+        <div class="split-layout">
+          
+          <!-- LEFT PANEL: PLAYLIST EDITOR CONTROLS (55%) -->
+          <div class="panel-left">
+            <div class="section-card">
+              <div class="card-header">
+                <h2>Playlist Editor with Undo/Redo Engine</h2>
+                <p class="section-desc">
+                  Demonstrates the GoF Command Pattern implemented with two bounded <code>LIFOStack</code> instances 
+                  (<code>undoStack</code> and <code>redoStack</code>). Uses compact inverse command descriptors for O(1) time 
+                  and O(1) auxiliary space per editing operation.
+                </p>
+              </div>
+
+              <!-- Undo/Redo Bar -->
+              <div class="sub-card">
+                <div class="d-flex justify-between align-center">
+                  <div>
+                    <h3 class="mb-1">Undo / Redo History Controls</h3>
+                    <span class="text-xs text-muted">Shortcuts: <strong>Ctrl+Z</strong> (Undo) | <strong>Ctrl+Y</strong> (Redo)</span>
+                  </div>
+                  <div class="btn-group-row m-0">
+                    <button id="btn-undo" class="btn btn-primary" disabled>
+                      ↶ Undo (Ctrl+Z)
+                    </button>
+                    <button id="btn-redo" class="btn btn-secondary" disabled>
+                      ↷ Redo (Ctrl+Y)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Add Song to Playlist Form -->
+              <div class="sub-card mt-3">
+                <h3>Add Song to Playlist</h3>
+                <form id="form-add-playlist-track" class="form-inline">
+                  <input type="text" id="input-pl-title" class="form-control flex-2" placeholder="Song title (e.g. Apna Bana Le)" required>
+                  <input type="text" id="input-pl-artist" class="form-control flex-1" placeholder="Artist name" required>
+                  <button type="submit" class="btn btn-primary">➕ Add Track</button>
+                </form>
+              </div>
+
+              <!-- Playlist Content Table -->
+              <div class="sub-card mt-3">
+                <div class="d-flex justify-between align-center mb-2">
+                  <h3>"My Coding & Focus" Playlist Tracks</h3>
+                  <span class="badge-algo">Reorder & Delete Actions</span>
+                </div>
+                <div id="playlist-tracks-body" class="playlist-table-body"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- RIGHT PANEL: LIVE DS INSPECTOR (45%) -->
+          <div class="panel-right">
+            <div class="inspector-card">
+              <div class="inspector-header">
+                <div>
+                  <h3 class="inspector-title">Live Data Structure Inspector</h3>
+                  <span class="ds-name-tag">Class: LIFOStack (Command Pattern Inverse Store)</span>
+                </div>
+                <button class="btn btn-view-source" data-ds="stack">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  View DS Source Code
+                </button>
+              </div>
+
+              <!-- Big-O Pills -->
+              <div class="complexity-pills">
+                <span class="pill pill-green">Push (Inverse Cmd): O(1)</span>
+                <span class="pill pill-green">Pop (Rollback): O(1)</span>
+                <span class="pill pill-green">Peek Top: O(1)</span>
+                <span class="pill pill-blue">Auxiliary Space: O(1) / edit</span>
+                <span class="pill pill-purple">Max Capacity: 50 Bounded</span>
+              </div>
+
+              <!-- Dual Vertical Stack Visualizer -->
+              <div class="dual-stack-grid">
+                
+                <!-- Undo Stack Column -->
+                <div class="stack-column">
+                  <div class="stack-col-header">
+                    <h4>UNDO STACK (LIFO)</h4>
+                    <span id="undo-depth-label" class="stack-depth-badge">Depth: 0 / 50</span>
+                  </div>
+                  <div id="undo-stack-inspector" class="stack-body-box"></div>
+                </div>
+
+                <!-- Redo Stack Column -->
+                <div class="stack-column">
+                  <div class="stack-col-header">
+                    <h4>REDO STACK (LIFO)</h4>
+                    <span id="redo-depth-label" class="stack-depth-badge">Depth: 0 / 50</span>
+                  </div>
+                  <div id="redo-stack-inspector" class="stack-body-box"></div>
+                </div>
+
+              </div>
+
+              <!-- Operation Log -->
+              <div class="inspector-log-section mt-3">
+                <h4>Stack Command Execution Log</h4>
+                <div id="playlist-operation-log" class="operation-log"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           TAB 5: SYSTEM ARCHITECTURE & BIG-O ANALYSIS
+           ===================================================================== -->
+      <section id="tab-arch" class="workspace-view">
+        <div class="arch-container">
+          
+          <div class="section-card">
+            <div class="card-header">
+              <h2>Spotify Production System Architecture & Algorithmic Analysis</h2>
+              <p class="section-desc">
+                High-level distributed topology illustrating how Client Data Structures, Edge Routing, Microservices, 
+                and In-Memory Data Stores interact at planetary scale (600M+ Monthly Active Users).
+              </p>
+            </div>
+
+            <!-- 4-LAYER ARCHITECTURE DIAGRAM -->
+            <div class="arch-layers-diagram">
+              
+              <!-- LAYER 1: CLIENT -->
+              <div class="arch-layer-card layer-client">
+                <div class="arch-layer-tag">Layer 1: Client Application (Mobile / Web / Desktop)</div>
+                <div class="arch-nodes-grid">
+                  <div class="arch-node-box">
+                    <strong>DoublyLinkedList</strong>
+                    <span>Local Play Queue & Immediate Track Transition (O(1))</span>
+                  </div>
+                  <div class="arch-node-box">
+                    <strong>Dual LIFOStack</strong>
+                    <span>Playlist Undo/Redo Engine (O(1) memory per edit)</span>
+                  </div>
+                  <div class="arch-node-box">
+                    <strong>LRU Cache</strong>
+                    <span>Decoded Audio Chunk Cache & Waveform Cache</span>
+                  </div>
+                  <div class="arch-node-box">
+                    <strong>Web Audio Synth</strong>
+                    <span>Low-Latency Tone Generation & Seamless Crossfades</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arch-flow-arrow">⬇ HTTPS / WSS / gRPC Transport ⬇</div>
+
+              <!-- LAYER 2: EDGE & API GATEWAY -->
+              <div class="arch-layer-card layer-edge">
+                <div class="arch-layer-tag">Layer 2: Edge Routing & API Gateway</div>
+                <div class="arch-nodes-grid">
+                  <div class="arch-node-box">
+                    <strong>Envoy / NGINX Load Balancers</strong>
+                    <span>Consistent Hashing & Dynamic SSL Termination</span>
+                  </div>
+                  <div class="arch-node-box">
+                    <strong>Token Bucket Rate Limiter</strong>
+                    <span>DoS Protection & User Quota Management (O(1))</span>
+                  </div>
+                  <div class="arch-node-box">
+                    <strong>OAuth2 / JWT Verifier</strong>
+                    <span>Stateless Cryptographic Signature Auth</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arch-flow-arrow">⬇ Internal Microservice Mesh (mTLS) ⬇</div>
+
+              <!-- LAYER 3: MICROSERVICES -->
+              <div class="arch-layer-card layer-services">
+                <div class="arch-layer-tag">Layer 3: Core Microservices Layer</div>
+                <div class="arch-nodes-grid">
+                  <div class="arch-node-box highlight-green">
+                    <strong>Social Graph Service</strong>
+                    <span>Adjacency Lists (following/followers), BFS Friend Recommendation Engine</span>
+                  </div>
+                  <div class="arch-node-box highlight-green">
+                    <strong>Feed & Recommendation Engine</strong>
+                    <span>Candidate Generation + Binary MaxHeap Re-ranking (O(n + K log n))</span>
+                  </div>
+                  <div class="arch-node-box highlight-green">
+                    <strong>Alert & Messaging Service</strong>
+                    <span>Distributed FIFO Kafka Partition Queues (O(1) Enqueue/Dequeue)</span>
+                  </div>
+                  <div class="arch-node-box highlight-green">
+                    <strong>Playlist Command Service</strong>
+                    <span>Transactional Command Pattern Rollback Store</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="arch-flow-arrow">⬇ Asynchronous Persistence & High-Speed Cache ⬇</div>
+
+              <!-- LAYER 4: DATA STORAGE -->
+              <div class="arch-layer-card layer-data">
+                <div class="arch-layer-tag">Layer 4: Distributed Data & Event Layer</div>
+                <div class="arch-nodes-grid">
+                  <div class="arch-node-box">
+                    <strong>Redis In-Memory Cluster</strong>
+                    <span>Active Queues, Session State, Hot User Profiles</span>
+                  </div>
+                  <div class="arch-node-box">
+                    <strong>Apache Cassandra</strong>
+                    <span>Wide-column distributed persistent store for Playlists & Tracks</span>
+                  </div>
+                  <div class="arch-node-box">
+                    <strong>Apache Kafka</strong>
+                    <span>Real-time event streaming bus for playback telemetry</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- COMPREHENSIVE BIG-O COMPARISON TABLE -->
+            <div class="sub-card mt-4">
+              <h3>Comprehensive Big-O Time & Space Complexity Master Matrix</h3>
+              <div class="table-responsive">
+                <table class="big-o-table">
+                  <thead>
+                    <tr>
+                      <th>Data Structure</th>
+                      <th>Spotify Feature Domain</th>
+                      <th>Core Operation</th>
+                      <th>Best Case</th>
+                      <th>Average Case</th>
+                      <th>Worst Case</th>
+                      <th>Space Complexity</th>
+                      <th>Algorithmic Key Insight</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>DirectedGraph</strong></td>
+                      <td>Followers & Social Network</td>
+                      <td><code>follow(u, v)</code> / <code>unfollow</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(1)</span></td>
+                      <td>O(d)</td>
+                      <td>O(V + E)</td>
+                      <td>Dual hash-maps of hash-sets eliminate slow adjacency matrix scans</td>
+                    </tr>
+                    <tr>
+                      <td><strong>DirectedGraph</strong></td>
+                      <td>Social Verification</td>
+                      <td><code>doesFollow(u, v)</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(1)</span></td>
+                      <td>O(1)</td>
+                      <td>O(1) aux</td>
+                      <td>Direct hash lookup in <code>following.get(u)</code></td>
+                    </tr>
+                    <tr>
+                      <td><strong>DirectedGraph</strong></td>
+                      <td>Mutual Friend Discovery</td>
+                      <td><code>getMutualFollowing</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(min(dA, dB))</span></td>
+                      <td>O(min(dA, dB))</td>
+                      <td>O(M) aux</td>
+                      <td>Iterates exclusively through smaller set, querying larger set in O(1)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>DirectedGraph</strong></td>
+                      <td>Friend Recommendations</td>
+                      <td><code>getFriendSuggestions</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity blue">O(V + E)</span></td>
+                      <td>O(V + E)</td>
+                      <td>O(V) aux</td>
+                      <td>Depth-limited BFS (depth = 2) traverses friends-of-friends with visited set</td>
+                    </tr>
+                    <tr>
+                      <td><strong>MaxHeap</strong></td>
+                      <td>Feed Candidate Ingestion</td>
+                      <td><code>buildHeap(candidates)</code></td>
+                      <td>O(n)</td>
+                      <td><span class="badge-complexity green">O(n)</span></td>
+                      <td>O(n)</td>
+                      <td>O(n)</td>
+                      <td>Floyd's bottom-up algorithm achieves linear time vs naive O(n log n)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>MaxHeap</strong></td>
+                      <td>Home Feed Extraction</td>
+                      <td><code>extractTopK(K)</code></td>
+                      <td>O(K)</td>
+                      <td><span class="badge-complexity green">O(K log n)</span></td>
+                      <td>O(K log n)</td>
+                      <td>O(n) aux</td>
+                      <td>Significantly outperforms full sorting O(n log n) when K &ll; n</td>
+                    </tr>
+                    <tr>
+                      <td><strong>MaxHeap</strong></td>
+                      <td>Real-time Affinity Boost</td>
+                      <td><code>updateScore(id, delta)</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(log n)</span></td>
+                      <td>O(log n)</td>
+                      <td>O(1) aux</td>
+                      <td>Index Map provides O(1) track index lookup, followed by siftUp/siftDown</td>
+                    </tr>
+                    <tr>
+                      <td><strong>DoublyLinkedList</strong></td>
+                      <td>Continuous Track Playback</td>
+                      <td><code>next()</code> / <code>prev()</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(1)</span></td>
+                      <td>O(1)</td>
+                      <td>O(1) aux</td>
+                      <td>Bi-directional node pointer traversal requires zero index arithmetic</td>
+                    </tr>
+                    <tr>
+                      <td><strong>DoublyLinkedList</strong></td>
+                      <td>"Play Next" Up-Next Insert</td>
+                      <td><code>insertAfterCurrent(t)</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(1)</span></td>
+                      <td>O(1)</td>
+                      <td>O(1) aux</td>
+                      <td>4 pointer relinkings in O(1) without shifting array elements</td>
+                    </tr>
+                    <tr>
+                      <td><strong>DoublyLinkedList</strong></td>
+                      <td>Remove Queued Track</td>
+                      <td><code>removeNode(node)</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(1)</span></td>
+                      <td>O(1)</td>
+                      <td>O(1) aux</td>
+                      <td>Node unlinks its own prev and next pointers directly</td>
+                    </tr>
+                    <tr>
+                      <td><strong>FIFOQueue</strong></td>
+                      <td>Push Notification Engine</td>
+                      <td><code>enqueue(alert)</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(1)</span></td>
+                      <td>O(1)</td>
+                      <td>O(1) aux</td>
+                      <td>Appends directly to rear pointer in strict FIFO order</td>
+                    </tr>
+                    <tr>
+                      <td><strong>FIFOQueue</strong></td>
+                      <td>Inbox Alert Delivery</td>
+                      <td><code>dequeue()</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(1)</span></td>
+                      <td>O(1)</td>
+                      <td>O(1) aux</td>
+                      <td>Consumes from front pointer without array shift reallocation</td>
+                    </tr>
+                    <tr>
+                      <td><strong>LIFOStack</strong></td>
+                      <td>Playlist Undo Rollback</td>
+                      <td><code>undo()</code> / <code>redo()</code></td>
+                      <td>O(1)</td>
+                      <td><span class="badge-complexity green">O(1)</span></td>
+                      <td>O(1)</td>
+                      <td>O(1) aux</td>
+                      <td>Executes compact inverse command object without storing full playlist snapshots</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- SCALABILITY BOTTLENECK ANALYSIS -->
+            <div class="sub-card mt-4">
+              <h3>Production Engineering Case Studies: Bottlenecks & Solutions</h3>
+              
+              <div class="bottleneck-grid">
+                
+                <div class="bottleneck-card">
+                  <div class="bottleneck-badge">Case 1: Social Network</div>
+                  <h4>The Celebrity High-Degree Fan-Out Problem</h4>
+                  <p class="problem-text">
+                    <strong>Challenge:</strong> When an artist with 10M+ followers (e.g. Arijit Singh) releases a song, 
+                    a naive push model pushes 10M alert messages into individual follower queues, causing write amplification, 
+                    message queue backpressure, and database write exhaustion.
+                  </p>
+                  <p class="solution-text">
+                    <strong>Production Solution: Hybrid Push/Pull Architecture.</strong><br>
+                    • Regular users (deg &lt; 5,000): Use <em>Push Model</em> (inbox fan-out on write).<br>
+                    • Celebrity / Verified Artists (deg &gt; 5,000): Use <em>Pull Model</em>. The release is published once to the artist's timeline (O(1) write); followers pull updates when opening the app.
+                  </p>
+                </div>
+
+                <div class="bottleneck-card">
+                  <div class="bottleneck-badge">Case 2: Caching & Feed</div>
+                  <h4>Hot Cache Keys & Memory Partitioning</h4>
+                  <p class="problem-text">
+                    <strong>Challenge:</strong> Globally trending viral tracks (e.g. "Kesariya") create extreme hot-keys on Redis cluster nodes, 
+                    overloading specific network interfaces and causing read latency spikes.
+                  </p>
+                  <p class="solution-text">
+                    <strong>Production Solution: Consistent Hashing & Layer 1 In-Memory Caching.</strong><br>
+                    • Gateway instances cache track metadata locally in an in-process LRU cache for 15 seconds.<br>
+                    • Keys are salted with cluster replica shards (<code>track:kesariya#1..N</code>) to distribute throughput evenly.
+                  </p>
+                </div>
+
+                <div class="bottleneck-card">
+                  <div class="bottleneck-badge">Case 3: Ranking Engine</div>
+                  <h4>Heap Staleness & Temporal Score Decay</h4>
+                  <p class="problem-text">
+                    <strong>Challenge:</strong> Max-Heap scores become stale as user listening fatigue sets in. Continuously re-sorting millions of candidate tracks burns unnecessary CPU cycles.
+                  </p>
+                  <p class="solution-text">
+                    <strong>Production Solution: Lazy Exponential Decay Function.</strong><br>
+                    • Score is defined as <code>Score(t) = S₀ &times; e^(-&lambda; &Delta;t)</code>.<br>
+                    • Scores are recalculated lazily on <code>peek()</code> or during micro-batch updates via <code>updateScore()</code> in O(log n) time using the index map.
+                  </p>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =========================================================================
+         NOW PLAYING STICKY BOTTOM BAR
+         ========================================================================= -->
+    <footer class="now-playing-bar">
+      <div class="now-playing-left">
+        <div class="album-thumb-placeholder">🎵</div>
+        <div class="track-meta">
+          <div id="now-playing-title" class="track-name">Kesariya</div>
+          <div id="now-playing-artist" class="artist-name">Arijit Singh, Pritam</div>
+        </div>
+      </div>
+
+      <div class="now-playing-center">
+        <div class="player-controls">
+          <button class="player-btn text-muted" title="Shuffle (Disabled in Demo)">🔀</button>
+          <button id="player-btn-prev" class="player-btn" onclick="document.getElementById('btn-play-prev').click()" title="Previous Track (DLL O(1))">⏮</button>
+          <button id="player-btn-toggle" class="player-btn btn-play-large" onclick="document.getElementById('btn-play-pause').click()" title="Play / Pause">⏸</button>
+          <button id="player-btn-next" class="player-btn" onclick="document.getElementById('btn-play-next').click()" title="Next Track (DLL O(1))">⏭</button>
+          <button class="player-btn text-muted" title="Repeat (Disabled in Demo)">🔁</button>
+        </div>
+        <div class="playback-bar-wrapper">
+          <span id="playback-current-time" class="time-text">00:45</span>
+          <div class="progress-bar-track">
+            <div id="playback-progress-bar" class="progress-bar-fill" style="width: 18.75%;"></div>
+          </div>
+          <span id="playback-total-time" class="time-text">04:00</span>
+        </div>
+      </div>
+
+      <div class="now-playing-right">
+        <div class="volume-slider-box">
+          <span class="vol-icon">🔉</span>
+          <div class="vol-track"><div class="vol-fill"></div></div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- =========================================================================
+         EXHIBITION TEAM FOOTER
+         ========================================================================= -->
+    <div class="team-footer">
+      ZEAL COLLEGE OF ENGINEERING AND RESEARCH, PUNE | S.Y. B.Tech Computer Engineering | Data Structures Activity 3 | Team: Yash Salunke, Atharv Dagade, Prajyot Jumde, Tanmay Chandak, Atharv Bodke, Sangameshwar Patil, Paras Hiradeve, Sarvesh Bhadre, Shreyas Kulkarni, Rohan Dhaygude
+    </div>
+
+  </div>
+
+  <!-- =========================================================================
+       MODALS: SOURCE CODE VIEWER, INBOX, ALERT POPUP
+       ========================================================================= -->
+  
+  <!-- Source Code Modal -->
+  <div id="modal-source" class="modal-overlay">
+    <div class="modal-backdrop"></div>
+    <div class="modal-container modal-large">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-source-title" class="modal-title">Data Structure Source Code</h3>
+          <span class="modal-subtitle">Extracted from <code>dataStructures.js</code> (Pure Vanilla ES6+)</span>
+        </div>
+        <div class="d-flex align-center gap-2">
+          <button id="btn-copy-code" class="btn btn-secondary btn-sm" onclick="handleCopySourceCode()">📋 Copy Code</button>
+          <button class="modal-close-btn">&times;</button>
+        </div>
+      </div>
+
+      <!-- Modal Tabs for Switching DS Code -->
+      <div class="modal-ds-tabs">
+        <button class="code-tab-btn active" data-ds="graph" onclick="handleSwitchCodeTab('graph')">DirectedGraph</button>
+        <button class="code-tab-btn" data-ds="heap" onclick="handleSwitchCodeTab('heap')">MaxHeap</button>
+        <button class="code-tab-btn" data-ds="dll" onclick="handleSwitchCodeTab('dll')">DoublyLinkedList</button>
+        <button class="code-tab-btn" data-ds="queue" onclick="handleSwitchCodeTab('queue')">FIFOQueue</button>
+        <button class="code-tab-btn" data-ds="stack" onclick="handleSwitchCodeTab('stack')">LIFOStack</button>
+      </div>
+
+      <div class="modal-body">
+        <pre><code id="modal-source-code" class="code-block"></code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Inbox Modal -->
+  <div id="modal-inbox" class="modal-overlay">
+    <div class="modal-backdrop"></div>
+    <div class="modal-container">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Live Notification Inbox</h3>
+          <span class="modal-subtitle">Buffered in <code>FIFOQueue</code> (Front to Rear)</span>
+        </div>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="inbox-message-list" class="inbox-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary w-100 modal-close-btn">Close Inbox</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Feedback / Alert Modal -->
+  <div id="modal-alert" class="modal-overlay">
+    <div class="modal-backdrop"></div>
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="alert-modal-title" class="modal-title">Notice</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div id="alert-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary modal-close-btn">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- External Script Files -->
+  <script src="dataStructures.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
