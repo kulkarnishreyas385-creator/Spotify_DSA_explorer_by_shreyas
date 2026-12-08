@@ -1729,27 +1729,67 @@ html, body {
 .album-thumb-placeholder {
   width: 48px;
   height: 48px;
+  flex-shrink: 0;
   background: linear-gradient(135deg, #1DB954 0%, #191414 100%);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.2rem;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.album-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.track-cover-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--bg-surface-active);
+  border: 1px solid var(--border-subtle);
 }
 
 .track-meta {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .track-name {
   font-weight: 600;
   font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .artist-name {
   font-size: 0.75rem;
   color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audio-status-msg {
+  font-size: 0.68rem;
+  color: var(--text-danger);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 0;
+}
+
+.audio-status-msg:empty {
+  display: none;
 }
 
 .now-playing-center {
@@ -1774,11 +1814,30 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  transition: transform var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .player-btn:hover {
   transform: scale(1.1);
   color: #fff;
+}
+
+.player-btn.active-mode {
+  color: var(--spotify-green);
+  text-shadow: 0 0 8px var(--spotify-green-glow);
+}
+
+.player-btn.active-mode::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--spotify-green);
 }
 
 .btn-play-large {
@@ -1791,6 +1850,7 @@ html, body {
 }
 .btn-play-large:hover {
   background-color: #fff;
+  color: #000;
   transform: scale(1.08);
 }
 
@@ -1806,22 +1866,41 @@ html, body {
   font-size: 0.7rem;
   font-family: var(--font-mono);
   color: var(--text-muted);
-  width: 34px;
+  min-width: 36px;
+  text-align: center;
 }
 
 .progress-bar-track {
   flex: 1;
-  height: 4px;
-  background-color: rgba(255, 255, 255, 0.1);
+  height: 5px;
+  background-color: rgba(255, 255, 255, 0.14);
   border-radius: var(--radius-full);
   position: relative;
+  cursor: pointer;
+}
+
+.progress-bar-track:hover .progress-bar-fill {
+  background-color: var(--spotify-green-hover);
 }
 
 .progress-bar-fill {
   height: 100%;
   background-color: var(--spotify-green);
   border-radius: var(--radius-full);
-  transition: width 0.3s linear;
+  transition: width 0.1s linear;
+  pointer-events: none;
+}
+
+.seek-range-input,
+.vol-range-input {
+  position: absolute;
+  inset: -6px 0;
+  width: 100%;
+  height: calc(100% + 12px);
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  z-index: 2;
 }
 
 .now-playing-right {
@@ -1837,18 +1916,89 @@ html, body {
   gap: 8px;
 }
 
+.vol-btn {
+  font-size: 1rem;
+  padding: 2px;
+}
+
 .vol-track {
-  width: 80px;
-  height: 4px;
-  background-color: rgba(255, 255, 255, 0.1);
+  width: 90px;
+  height: 5px;
+  background-color: rgba(255, 255, 255, 0.14);
   border-radius: var(--radius-full);
+  position: relative;
+  cursor: pointer;
+}
+
+.vol-track:hover .vol-fill {
+  background-color: var(--spotify-green);
 }
 
 .vol-fill {
-  width: 65%;
+  width: 75%;
   height: 100%;
   background-color: var(--text-secondary);
   border-radius: var(--radius-full);
+  pointer-events: none;
+}
+
+.playing-bars.paused span {
+  animation: none;
+  height: 4px;
+}
+
+.track-actions,
+.pl-col-actions,
+.dll-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.btn-play-track {
+  background: rgba(29, 185, 84, 0.16);
+  border: 1px solid rgba(29, 185, 84, 0.45);
+  color: var(--spotify-green);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-play-track:hover {
+  background: var(--spotify-green);
+  color: #000;
+}
+
+.btn-mini-action {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 4px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.btn-mini-action:hover {
+  background: var(--bg-surface-active);
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+
+.badge-no-audio {
+  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-left: 4px;
 }
 
 /* ----------------------------------------------------------------------------
@@ -2115,4 +2265,76 @@ html, body {
   font-size: 0.82rem;
   text-align: center;
   padding: 24px 0;
+}
+
+/* ----------------------------------------------------------------------------
+   15. RESPONSIVE DESIGN (TABLET & MOBILE)
+   ---------------------------------------------------------------------------- */
+@media (max-width: 860px) {
+  .app-layout {
+    padding-bottom: 168px;
+  }
+
+  .app-header {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .main-content {
+    padding: 14px;
+  }
+
+  .now-playing-bar {
+    height: auto;
+    min-height: 92px;
+    padding: 8px 14px;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 6px 12px;
+  }
+
+  .now-playing-left {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+  }
+
+  .now-playing-right {
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+  }
+
+  .now-playing-center {
+    grid-column: 1 / 3;
+    grid-row: 2 / 3;
+  }
+
+  .form-inline,
+  .form-row {
+    flex-wrap: wrap;
+  }
+
+  .dual-stack-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .app-title {
+    font-size: 1.05rem;
+  }
+
+  .track-row,
+  .dll-queue-row,
+  .playlist-row {
+    flex-wrap: wrap;
+  }
+
+  .vol-track {
+    width: 60px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

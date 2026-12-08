@@ -231,14 +231,20 @@
               <!-- Add Candidate Track Form -->
               <div class="sub-card mt-3">
                 <h3>Inject Candidate Song into Feed</h3>
+                <div class="form-group mb-2">
+                  <label for="select-candidate-catalog">Quick Fill from Audio Library (Optional):</label>
+                  <select id="select-candidate-catalog" class="form-control catalog-picker" data-title-target="input-candidate-title" data-artist-target="input-candidate-artist">
+                    <option value="">-- Choose a local MP3 track or enter manually below --</option>
+                  </select>
+                </div>
                 <form id="form-add-candidate" class="form-grid">
                   <div class="form-group">
                     <label for="input-candidate-title">Track Title:</label>
-                    <input type="text" id="input-candidate-title" class="form-control" placeholder="e.g. O Maahi" required>
+                    <input type="text" id="input-candidate-title" class="form-control" placeholder="e.g. Softly" required>
                   </div>
                   <div class="form-group">
                     <label for="input-candidate-artist">Artist Name:</label>
-                    <input type="text" id="input-candidate-artist" class="form-control" placeholder="e.g. Arijit Singh" required>
+                    <input type="text" id="input-candidate-artist" class="form-control" placeholder="e.g. Karan Aujla" required>
                   </div>
                   <div class="form-group">
                     <label for="input-candidate-score">Relevance Score (0.01 - 1.00):</label>
@@ -336,13 +342,13 @@
               <div class="sub-card">
                 <h3>Playback Queue Controls (DoublyLinkedList)</h3>
                 <div class="playback-actions-bar">
-                  <button id="btn-play-prev" class="btn btn-secondary">
+                  <button id="btn-play-prev" class="btn btn-secondary" title="Previous Track (O(1))">
                     ⏮ Previous Track (O(1))
                   </button>
-                  <button id="btn-play-pause" class="btn btn-primary btn-round">
-                    ⏸
+                  <button id="btn-play-pause" class="btn btn-primary btn-round" title="Play / Pause" aria-label="Play or Pause">
+                    ▶
                   </button>
-                  <button id="btn-play-next" class="btn btn-secondary">
+                  <button id="btn-play-next" class="btn btn-secondary" title="Next Track (O(1))">
                     Next Track (O(1)) ⏭
                   </button>
                 </div>
@@ -351,14 +357,20 @@
               <!-- Add to Queue Form -->
               <div class="sub-card mt-3">
                 <h3>Queue Insertion Engine</h3>
+                <div class="form-group mb-2">
+                  <label for="select-queue-catalog">Quick Fill from Audio Library (Optional):</label>
+                  <select id="select-queue-catalog" class="form-control catalog-picker" data-title-target="input-queue-title" data-artist-target="input-queue-artist">
+                    <option value="">-- Choose a local MP3 track or enter manually below --</option>
+                  </select>
+                </div>
                 <form id="form-add-to-queue" class="form-grid">
                   <div class="form-group">
                     <label for="input-queue-title">Song Title:</label>
-                    <input type="text" id="input-queue-title" class="form-control" placeholder="e.g. Satranga" required>
+                    <input type="text" id="input-queue-title" class="form-control" placeholder="e.g. Softly" required>
                   </div>
                   <div class="form-group">
                     <label for="input-queue-artist">Artist:</label>
-                    <input type="text" id="input-queue-artist" class="form-control" placeholder="e.g. Arijit Singh" required>
+                    <input type="text" id="input-queue-artist" class="form-control" placeholder="e.g. Karan Aujla" required>
                   </div>
                   <div class="form-group">
                     <label for="select-queue-action">Insertion Strategy:</label>
@@ -491,6 +503,12 @@
               <!-- Add Song to Playlist Form -->
               <div class="sub-card mt-3">
                 <h3>Add Song to Playlist</h3>
+                <div class="form-group mb-2">
+                  <label for="select-playlist-catalog">Quick Fill from Audio Library (Optional):</label>
+                  <select id="select-playlist-catalog" class="form-control catalog-picker" data-title-target="input-pl-title" data-artist-target="input-pl-artist">
+                    <option value="">-- Choose a local MP3 track or enter manually below --</option>
+                  </select>
+                </div>
                 <form id="form-add-playlist-track" class="form-inline">
                   <input type="text" id="input-pl-title" class="form-control flex-2" placeholder="Song title (e.g. Apna Bana Le)" required>
                   <input type="text" id="input-pl-artist" class="form-control flex-1" placeholder="Artist name" required>
@@ -893,34 +911,41 @@
          ========================================================================= -->
     <footer class="now-playing-bar">
       <div class="now-playing-left">
-        <div class="album-thumb-placeholder">🎵</div>
+        <div class="album-thumb-placeholder" id="now-playing-cover-box">
+          <img id="now-playing-cover" class="album-cover-img" src="assets/covers/kesariya.jpg" alt="Album Cover">
+        </div>
         <div class="track-meta">
           <div id="now-playing-title" class="track-name">Kesariya</div>
-          <div id="now-playing-artist" class="artist-name">Arijit Singh, Pritam</div>
+          <div id="now-playing-artist" class="artist-name">Arijit Singh</div>
+          <div id="now-playing-status" class="audio-status-msg" aria-live="polite"></div>
         </div>
       </div>
 
       <div class="now-playing-center">
         <div class="player-controls">
-          <button class="player-btn text-muted" title="Shuffle (Disabled in Demo)">🔀</button>
-          <button id="player-btn-prev" class="player-btn" onclick="document.getElementById('btn-play-prev').click()" title="Previous Track (DLL O(1))">⏮</button>
-          <button id="player-btn-toggle" class="player-btn btn-play-large" onclick="document.getElementById('btn-play-pause').click()" title="Play / Pause">⏸</button>
-          <button id="player-btn-next" class="player-btn" onclick="document.getElementById('btn-play-next').click()" title="Next Track (DLL O(1))">⏭</button>
-          <button class="player-btn text-muted" title="Repeat (Disabled in Demo)">🔁</button>
+          <button id="player-btn-shuffle" class="player-btn" title="Shuffle: Off" aria-pressed="false">🔀</button>
+          <button id="player-btn-prev" class="player-btn" title="Previous Track (DLL O(1))" aria-label="Previous Track">⏮</button>
+          <button id="player-btn-toggle" class="player-btn btn-play-large" title="Play / Pause" aria-label="Play or Pause">▶</button>
+          <button id="player-btn-next" class="player-btn" title="Next Track (DLL O(1))" aria-label="Next Track">⏭</button>
+          <button id="player-btn-repeat" class="player-btn" title="Repeat: Off" aria-pressed="false">🔁</button>
         </div>
         <div class="playback-bar-wrapper">
-          <span id="playback-current-time" class="time-text">00:45</span>
-          <div class="progress-bar-track">
-            <div id="playback-progress-bar" class="progress-bar-fill" style="width: 18.75%;"></div>
+          <span id="playback-current-time" class="time-text">00:00</span>
+          <div class="progress-bar-track" id="playback-progress-track">
+            <div id="playback-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+            <input id="playback-seek-slider" class="seek-range-input" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek audio position">
           </div>
-          <span id="playback-total-time" class="time-text">04:00</span>
+          <span id="playback-total-time" class="time-text">04:28</span>
         </div>
       </div>
 
       <div class="now-playing-right">
         <div class="volume-slider-box">
-          <span class="vol-icon">🔉</span>
-          <div class="vol-track"><div class="vol-fill"></div></div>
+          <button id="player-btn-mute" class="player-btn vol-btn" title="Mute / Unmute" aria-label="Mute or Unmute">🔊</button>
+          <div class="vol-track">
+            <div id="volume-fill-bar" class="vol-fill" style="width: 75%;"></div>
+            <input id="volume-slider" class="vol-range-input" type="range" min="0" max="1" step="0.01" value="0.75" aria-label="Volume">
+          </div>
         </div>
       </div>
     </footer>

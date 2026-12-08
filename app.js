@@ -168,38 +168,134 @@ class SoundEffects {
 const sounds = new SoundEffects();
 
 // ============================================================================
-// GLOBAL STATE & DATASETS
+// GLOBAL STATE & STATIC SONG CATALOG (FROM assets/songs)
 // ============================================================================
 
-// Preloaded Tracks for MaxHeap
-const INITIAL_HEAP_TRACKS = [
-  { id: 't1', title: 'Kesariya', artist: 'Arijit Singh, Pritam', score: 0.96, category: 'Bollywood Romantic', duration: '04:28' },
-  { id: 't2', title: 'Apna Bana Le', artist: 'Arijit Singh, Sachin-Jigar', score: 0.92, category: 'Soul', duration: '04:21' },
-  { id: 't3', title: 'Husn', artist: 'Anuv Jain', score: 0.89, category: 'Indie Acoustic', duration: '03:38' },
-  { id: 't4', title: 'Chaleya', artist: 'Arijit Singh, Anirudh', score: 0.87, category: 'Pop / Dance', duration: '03:20' },
-  { id: 't5', title: 'Tum Hi Ho', artist: 'Arijit Singh, Mithoon', score: 0.84, category: 'Evergreen Classic', duration: '04:22' },
-  { id: 't6', title: 'Ilahi', artist: 'Arijit Singh, Pritam', score: 0.81, category: 'Feel Good Indie', duration: '03:49' },
-  { id: 't7', title: 'Kun Faya Kun', artist: 'A.R. Rahman, Mohit Chauhan', score: 0.79, category: 'Sufi Spiritual', duration: '07:53' },
-  { id: 't8', title: 'Agar Tum Saath Ho', artist: 'Alka Yagnik, Arijit Singh', score: 0.75, category: 'Melancholic', duration: '05:41' },
-  { id: 't9', title: 'Heeriye', artist: 'Jasleen Royal, Arijit Singh', score: 0.72, category: 'Acoustic Pop', duration: '03:15' },
-  { id: 't10', title: 'Tera Yaar Hoon Main', artist: 'Arijit Singh, Rochak Kohli', score: 0.68, category: 'Friendship Anthem', duration: '04:59' }
+const DEFAULT_COVER_PATH = 'assets/covers/default-cover.svg';
+
+/**
+ * Static song catalog generated from actual MP3 files in assets/songs/
+ * using relative paths compatible with local serving and Vercel deployment.
+ */
+const SONG_CATALOG = [
+  {
+    id: 'song_kesariya',
+    catalogId: 'song_kesariya',
+    title: 'Kesariya',
+    artist: 'Arijit Singh',
+    album: 'Brahmāstra',
+    category: 'Bollywood Romantic',
+    duration: '04:28',
+    durationSeconds: 268,
+    score: 0.96,
+    src: 'assets/songs/Kesariya - PagaliWorld.mp3',
+    cover: 'assets/covers/kesariya.jpg'
+  },
+  {
+    id: 'song_apna_bana_le',
+    catalogId: 'song_apna_bana_le',
+    title: 'Apna Bana Le',
+    artist: 'Arijit Singh, Sachin-Jigar',
+    album: 'Bhediya',
+    category: 'Bollywood Soul',
+    duration: '04:21',
+    durationSeconds: 261,
+    score: 0.92,
+    src: 'assets/songs/Apna Bana Le - Bhediya (128 kbps).mp3',
+    cover: DEFAULT_COVER_PATH
+  },
+  {
+    id: 'song_ilahi',
+    catalogId: 'song_ilahi',
+    title: 'Ilahi',
+    artist: 'Pritam, Arijit Singh',
+    album: 'Yeh Jawaani Hai Deewani',
+    category: 'Feel Good Indie',
+    duration: '03:49',
+    durationSeconds: 229,
+    score: 0.89,
+    src: 'assets/songs/Ilahi Yeh Jawaani Hai Deewani 128 Kbps.mp3',
+    cover: 'assets/covers/ilahi.jpg'
+  },
+  {
+    id: 'song_for_a_reason',
+    catalogId: 'song_for_a_reason',
+    title: 'For A Reason',
+    artist: 'Karan Aujla',
+    album: 'P-POP CULTURE',
+    category: 'Punjabi Pop',
+    duration: '03:00',
+    durationSeconds: 180,
+    score: 0.86,
+    src: 'assets/songs/For A Reason - Karan Aujla.mp3',
+    cover: 'assets/covers/for-a-reason.png'
+  },
+  {
+    id: 'song_softly',
+    catalogId: 'song_softly',
+    title: 'Softly',
+    artist: 'Karan Aujla, Ikky',
+    album: 'Making Memories',
+    category: 'Punjabi',
+    duration: '02:35',
+    durationSeconds: 155,
+    score: 0.82,
+    src: 'assets/songs/Softly Making Memories 128 Kbps.mp3',
+    cover: 'assets/covers/softly.jpg'
+  },
+  {
+    id: 'song_swaye_shri_ramprabhu',
+    catalogId: 'song_swaye_shri_ramprabhu',
+    title: 'Swaye Shri Ramprabhu Aikati',
+    artist: 'Sudhir Phadke',
+    album: 'Swaye Shri Ramprabhu Aikati',
+    category: 'Marathi Devotional',
+    duration: '10:54',
+    durationSeconds: 654,
+    score: 0.78,
+    src: 'assets/songs/Swaye Shri Ramprabhu Aikati.mp3',
+    cover: 'assets/covers/swaye-shri-ramprabhu-aikati.jpg'
+  }
 ];
 
-// Preloaded Initial Tracks for Playback Queue (DLL)
+function createTrackFromCatalog(song, prefix = '') {
+  return {
+    ...song,
+    id: prefix ? `${prefix}_${song.catalogId}` : song.id
+  };
+}
+
+function resolveCatalogSong(title, catalogId = '') {
+  if (catalogId) {
+    const byId = SONG_CATALOG.find(s => s.catalogId === catalogId);
+    if (byId) return byId;
+  }
+  const normalized = (title || '').trim().toLowerCase();
+  if (!normalized) return null;
+  return SONG_CATALOG.find(s =>
+    s.title.toLowerCase() === normalized ||
+    s.title.toLowerCase().includes(normalized) ||
+    normalized.includes(s.title.toLowerCase())
+  ) || null;
+}
+
+// Preloaded Tracks for MaxHeap (All real playable catalog tracks)
+const INITIAL_HEAP_TRACKS = SONG_CATALOG.map(song => createTrackFromCatalog(song));
+
+// Preloaded Initial Tracks for Playback Queue (Doubly Linked List)
 const INITIAL_QUEUE_TRACKS = [
-  { id: 'q1', title: 'Kesariya', artist: 'Arijit Singh, Pritam', duration: '04:28', album: 'Brahmāstra' },
-  { id: 'q2', title: 'Husn', artist: 'Anuv Jain', duration: '03:38', album: 'Husn Single' },
-  { id: 'q3', title: 'Ilahi', artist: 'Arijit Singh, Pritam', duration: '03:49', album: 'Yeh Jawaani Hai Deewani' },
-  { id: 'q4', title: 'Apna Bana Le', artist: 'Arijit Singh, Sachin-Jigar', duration: '04:21', album: 'Bhediya' }
+  createTrackFromCatalog(SONG_CATALOG[0], 'q'),
+  createTrackFromCatalog(SONG_CATALOG[1], 'q'),
+  createTrackFromCatalog(SONG_CATALOG[2], 'q'),
+  createTrackFromCatalog(SONG_CATALOG[3], 'q')
 ];
 
 // Preloaded Initial Tracks for Playlist Editor (Undo/Redo Stack)
 const INITIAL_PLAYLIST_TRACKS = [
-  { id: 'p1', title: 'Kun Faya Kun', artist: 'A.R. Rahman', duration: '07:53' },
-  { id: 'p2', title: 'Chaleya', artist: 'Arijit Singh, Anirudh', duration: '03:20' },
-  { id: 'p3', title: 'Tum Hi Ho', artist: 'Arijit Singh', duration: '04:22' },
-  { id: 'p4', title: 'Agar Tum Saath Ho', artist: 'Alka Yagnik, Arijit Singh', duration: '05:41' },
-  { id: 'p5', title: 'Heeriye', artist: 'Jasleen Royal', duration: '03:15' }
+  createTrackFromCatalog(SONG_CATALOG[4], 'p'),
+  createTrackFromCatalog(SONG_CATALOG[5], 'p'),
+  createTrackFromCatalog(SONG_CATALOG[0], 'p'),
+  createTrackFromCatalog(SONG_CATALOG[2], 'p')
 ];
 
 // Instantiate Data Structures
@@ -209,10 +305,19 @@ let playQueueDLL = new DoublyLinkedList();
 let alertQueue = new FIFOQueue();
 let playlistEditor = new PlaylistManager(INITIAL_PLAYLIST_TRACKS);
 
-// Now Playing audio progress timer simulation
-let playbackInterval = null;
-let isPlaying = true;
-let playbackSeconds = 45;
+// HTML5 Audio Player Engine State
+const audioPlayer = new Audio();
+audioPlayer.preload = 'metadata';
+audioPlayer.volume = 0.75;
+
+let isPlaying = false;
+let shuffleMode = false;
+let repeatMode = 'off'; // 'off' | 'all' | 'one'
+let isSeeking = false;
+let lastVolumeBeforeMute = 0.75;
+let loadedTrackSrc = null;
+let playbackErrorMsg = '';
+const shufflePlayedNodeIds = new Set();
 
 // ============================================================================
 // INITIALIZATION
@@ -223,8 +328,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initPlayQueueData();
   initNotificationQueueData();
 
+  populateCatalogPickers();
   setupNavigationTabs();
   setupEventListeners();
+  setupAudioPlayerListeners();
   setupKeyboardShortcuts();
 
   // Render initial visualizers
@@ -233,7 +340,13 @@ document.addEventListener('DOMContentLoaded', () => {
   renderPlayQueueUI();
   renderAlertQueueUI();
   renderPlaylistUI();
-  startPlaybackProgressSimulation();
+
+  // Load initial current track metadata without forcing autoplay
+  if (playQueueDLL.current && playQueueDLL.current.track) {
+    loadTrack(playQueueDLL.current.track, false);
+  }
+  updatePlayerControlsUI();
+  updateVolumeUI();
 });
 
 // ----------------------------------------------------------------------------
@@ -416,28 +529,34 @@ function initHomeFeedHeapData() {
 
 function renderHomeFeedUI() {
   const heapArray = homeFeedHeap.toArray();
-  const root = homeFeedHeap.peek();
 
   // Left Panel: Candidate feed list
   const feedListContainer = document.getElementById('heap-candidates-list');
   if (feedListContainer) {
     feedListContainer.innerHTML = heapArray.map(item => `
-      <div class="track-row ${item.isRoot ? 'root-highlight' : ''}" data-id="${item.id}">
+      <div class="track-row ${item.isRoot ? 'root-highlight' : ''}" data-id="${escapeHtml(item.id)}">
         <div class="track-index">
           ${item.isRoot ? '<span class="root-crown" title="Max-Heap Root (Highest Priority)">👑 ROOT</span>' : `#${item.index}`}
         </div>
+        <img class="track-cover-thumb" src="${escapeHtml(item.cover || DEFAULT_COVER_PATH)}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${DEFAULT_COVER_PATH}'">
         <div class="track-info">
-          <div class="track-title">${escapeHtml(item.title)}</div>
-          <div class="track-artist">${escapeHtml(item.artist)} • <span class="track-genre">${item.category}</span></div>
+          <div class="track-title">
+            ${escapeHtml(item.title)}
+            ${!item.src ? '<span class="badge-no-audio" title="Metadata only - no local MP3 attached">No MP3</span>' : ''}
+          </div>
+          <div class="track-artist">${escapeHtml(item.artist)} • <span class="track-genre">${escapeHtml(item.category || 'Track')}</span> • ${escapeHtml(item.duration || '00:00')}</div>
         </div>
         <div class="track-score-box">
           <span class="score-pill ${item.isRoot ? 'score-root' : ''}">${item.score.toFixed(2)}</span>
         </div>
         <div class="track-actions">
-          <button class="btn-boost" onclick="handleBoostTrack('${item.id}', 0.08)" title="Boost track affinity (+0.08) -> Triggers siftUp O(log n)">
+          <button class="btn-play-track" onclick="handlePlayFeedTrack('${escapeHtml(item.id)}')" title="Play Track & Sync Queue">▶ Play</button>
+          <button class="btn-mini-action" onclick="handleQueueFromFeed('${escapeHtml(item.id)}')" title="Append to Play Queue (DLL O(1))">+ Queue</button>
+          <button class="btn-mini-action" onclick="handleAddToPlaylistFromFeed('${escapeHtml(item.id)}')" title="Add to Playlist (UndoStack O(1))">+ Playlist</button>
+          <button class="btn-boost" onclick="handleBoostTrack('${escapeHtml(item.id)}', 0.08)" title="Boost track affinity (+0.08) -> Triggers siftUp O(log n)">
             🔥 Boost (+0.08)
           </button>
-          <button class="btn-decay" onclick="handleBoostTrack('${item.id}', -0.08)" title="Decay track affinity (-0.08) -> Triggers siftDown O(log n)">
+          <button class="btn-decay" onclick="handleBoostTrack('${escapeHtml(item.id)}', -0.08)" title="Decay track affinity (-0.08) -> Triggers siftDown O(log n)">
             📉 -0.08
           </button>
         </div>
@@ -544,17 +663,17 @@ function initPlayQueueData() {
 function initNotificationQueueData() {
   alertQueue.enqueue({
     title: 'New Release: Arijit Singh',
-    body: 'Arijit Singh dropped an acoustic rendition of "Soul Sessions"!',
+    body: 'Arijit Singh & Pritam "Kesariya" is trending #1 in your Max-Heap feed!',
     category: 'Release'
   });
   alertQueue.enqueue({
     title: 'Friend Listening Activity',
-    body: 'Rohan started playing "Husn" by Anuv Jain.',
+    body: 'Rohan started playing "Ilahi" from Yeh Jawaani Hai Deewani.',
     category: 'Social'
   });
   alertQueue.enqueue({
     title: 'Algorithmic Mix Updated',
-    body: 'Your Daily Max-Heap feed re-ranked with 5 fresh recommendations.',
+    body: 'Your Daily Max-Heap feed re-ranked with 6 local MP3 tracks.',
     category: 'System'
   });
 }
@@ -566,39 +685,66 @@ function renderPlayQueueUI() {
   // Now Playing Bar details
   const nowTitle = document.getElementById('now-playing-title');
   const nowArtist = document.getElementById('now-playing-artist');
+  const nowCover = document.getElementById('now-playing-cover');
+  const nowStatus = document.getElementById('now-playing-status');
+
   if (nowTitle && nowArtist) {
     if (current && current.track) {
       nowTitle.textContent = current.track.title;
-      nowArtist.textContent = current.track.artist;
+      nowArtist.textContent = current.track.album
+        ? `${current.track.artist} • ${current.track.album}`
+        : current.track.artist;
+      if (nowCover) {
+        nowCover.src = current.track.cover || DEFAULT_COVER_PATH;
+        nowCover.alt = `${current.track.title} cover`;
+        nowCover.onerror = () => { nowCover.onerror = null; nowCover.src = DEFAULT_COVER_PATH; };
+      }
     } else {
       nowTitle.textContent = 'Queue Empty';
       nowArtist.textContent = 'Add tracks to play';
+      if (nowCover) {
+        nowCover.src = DEFAULT_COVER_PATH;
+        nowCover.alt = 'Default cover';
+      }
     }
+  }
+  if (nowStatus) {
+    nowStatus.textContent = playbackErrorMsg || '';
   }
 
   // Left Panel: Interactive Queue Table
   const queueList = document.getElementById('queue-track-list');
   if (queueList) {
-    queueList.innerHTML = dllArray.map(item => `
-      <div class="dll-queue-row ${item.isCurrent ? 'row-current' : ''}">
-        <div class="status-indicator">
-          ${item.isCurrent ? '<span class="playing-bars"><span></span><span></span><span></span></span>' : `<span class="text-muted">${item.index + 1}</span>`}
+    if (dllArray.length === 0) {
+      queueList.innerHTML = '<div class="empty-state">Playback queue is empty! Add a song below or from the Home Feed.</div>';
+    } else {
+      queueList.innerHTML = dllArray.map(item => `
+        <div class="dll-queue-row ${item.isCurrent ? 'row-current' : ''}">
+          <div class="status-indicator">
+            ${item.isCurrent
+              ? `<span class="playing-bars ${isPlaying ? '' : 'paused'}"><span></span><span></span><span></span></span>`
+              : `<span class="text-muted">${item.index + 1}</span>`}
+          </div>
+          <img class="track-cover-thumb" src="${escapeHtml(item.track.cover || DEFAULT_COVER_PATH)}" alt="${escapeHtml(item.track.title)}" onerror="this.onerror=null;this.src='${DEFAULT_COVER_PATH}'">
+          <div class="dll-track-meta">
+            <div class="dll-title">
+              ${escapeHtml(item.track.title)}
+              ${!item.track.src ? '<span class="badge-no-audio">No MP3</span>' : ''}
+            </div>
+            <div class="dll-artist">${escapeHtml(item.track.artist)} • ${escapeHtml(item.track.duration || '00:00')}</div>
+          </div>
+          <div class="dll-pointers-badges">
+            ${item.isHead ? '<span class="pointer-badge badge-head">HEAD</span>' : ''}
+            ${item.isCurrent ? '<span class="pointer-badge badge-curr">CURRENT</span>' : ''}
+            ${item.isTail ? '<span class="pointer-badge badge-tail">TAIL</span>' : ''}
+          </div>
+          <div class="dll-row-actions">
+            <button class="btn-icon" onclick="handleSetCurrentNode('${escapeHtml(item.node.id)}')" title="Play Now O(1)">▶</button>
+            <button class="btn-icon text-danger" onclick="handleRemoveNode('${escapeHtml(item.node.id)}')" title="Remove Node O(1)">✕</button>
+          </div>
         </div>
-        <div class="dll-track-meta">
-          <div class="dll-title">${escapeHtml(item.track.title)}</div>
-          <div class="dll-artist">${escapeHtml(item.track.artist)} • ${item.track.duration || '03:45'}</div>
-        </div>
-        <div class="dll-pointers-badges">
-          ${item.isHead ? '<span class="pointer-badge badge-head">HEAD</span>' : ''}
-          ${item.isCurrent ? '<span class="pointer-badge badge-curr">CURRENT</span>' : ''}
-          ${item.isTail ? '<span class="pointer-badge badge-tail">TAIL</span>' : ''}
-        </div>
-        <div class="dll-row-actions">
-          <button class="btn-icon" onclick="handleSetCurrentNode('${item.node.id}')" title="Play Now O(1)">▶</button>
-          <button class="btn-icon text-danger" onclick="handleRemoveNode('${item.node.id}')" title="Remove Node O(1)">✕</button>
-        </div>
-      </div>
-    `).join('');
+      `).join('');
+    }
   }
 
   // Right Panel: Horizontal Node Pointer Diagram
@@ -717,11 +863,16 @@ function renderPlaylistUI() {
       playlistContainer.innerHTML = tracks.map((track, idx) => `
         <div class="playlist-row" data-index="${idx}">
           <div class="pl-col-idx">${idx + 1}</div>
+          <img class="track-cover-thumb" src="${escapeHtml(track.cover || DEFAULT_COVER_PATH)}" alt="${escapeHtml(track.title)}" onerror="this.onerror=null;this.src='${DEFAULT_COVER_PATH}'">
           <div class="pl-col-info">
-            <div class="pl-title">${escapeHtml(track.title)}</div>
-            <div class="pl-artist">${escapeHtml(track.artist)} • ${track.duration || '03:30'}</div>
+            <div class="pl-title">
+              ${escapeHtml(track.title)}
+              ${!track.src ? '<span class="badge-no-audio">No MP3</span>' : ''}
+            </div>
+            <div class="pl-artist">${escapeHtml(track.artist)} • ${escapeHtml(track.duration || '00:00')}</div>
           </div>
           <div class="pl-col-actions">
+            <button class="btn-play-track" onclick="handlePlayPlaylistTrack(${idx})" title="Play from Playlist & Sync Queue">▶ Play</button>
             <button class="btn-icon" onclick="handleMoveTrack(${idx}, ${idx - 1})" ${idx === 0 ? 'disabled' : ''} title="Move Up">▲</button>
             <button class="btn-icon" onclick="handleMoveTrack(${idx}, ${idx + 1})" ${idx === tracks.length - 1 ? 'disabled' : ''} title="Move Down">▼</button>
             <button class="btn-icon text-danger" onclick="handleRemovePlaylistTrack(${idx})" title="Remove Track">✕</button>
@@ -913,11 +1064,13 @@ function setupEventListeners() {
           ${res.topK.map((track, i) => `
             <div class="topk-item">
               <span class="rank">#${i + 1}</span>
+              <img class="track-cover-thumb" src="${escapeHtml(track.cover || DEFAULT_COVER_PATH)}" alt="${escapeHtml(track.title)}" onerror="this.onerror=null;this.src='${DEFAULT_COVER_PATH}'">
               <div class="info">
                 <strong>${escapeHtml(track.title)}</strong>
                 <span class="artist">${escapeHtml(track.artist)}</span>
               </div>
               <span class="score-pill">${track.score.toFixed(2)}</span>
+              <button class="btn-play-track" onclick="handlePlayFeedTrack('${escapeHtml(track.id)}'); closeAllModals();" title="Play Track">▶</button>
             </div>
           `).join('')}
         </div>
@@ -938,56 +1091,80 @@ function setupEventListeners() {
       const title = document.getElementById('input-candidate-title').value.trim();
       const artist = document.getElementById('input-candidate-artist').value.trim();
       const score = parseFloat(document.getElementById('input-candidate-score').value) || 0.85;
+      const picker = document.getElementById('select-candidate-catalog');
+      const catalogMatch = resolveCatalogSong(title, picker ? picker.value : '');
 
       if (title && artist) {
         const newTrack = {
           id: `t_${Date.now()}`,
+          catalogId: catalogMatch ? catalogMatch.catalogId : null,
           title,
           artist,
           score: Math.max(0.01, Math.min(1.0, score)),
-          category: 'User Added',
-          duration: '03:30'
+          category: catalogMatch ? catalogMatch.category : 'User Added',
+          duration: catalogMatch ? catalogMatch.duration : '00:00',
+          durationSeconds: catalogMatch ? catalogMatch.durationSeconds : 0,
+          album: catalogMatch ? catalogMatch.album : 'Custom Entry',
+          src: catalogMatch ? catalogMatch.src : null,
+          cover: catalogMatch ? catalogMatch.cover : DEFAULT_COVER_PATH
         };
         const res = homeFeedHeap.insert(newTrack);
         sounds.playBoostSound();
         logOperation('feed', 'INSERT (O(log n))', res.comparisons, res.message);
         document.getElementById('input-candidate-title').value = '';
         document.getElementById('input-candidate-artist').value = '';
+        if (picker) picker.value = '';
         renderHomeFeedUI();
       }
     });
   }
 
-  // --- Play Queue Controls ---
+  // --- Play Queue & Audio Player Controls ---
   const btnNext = document.getElementById('btn-play-next');
   const btnPrev = document.getElementById('btn-play-prev');
   const btnPlayPause = document.getElementById('btn-play-pause');
+  const playerBtnPrev = document.getElementById('player-btn-prev');
+  const playerBtnNext = document.getElementById('player-btn-next');
+  const playerBtnToggle = document.getElementById('player-btn-toggle');
+  const playerBtnShuffle = document.getElementById('player-btn-shuffle');
+  const playerBtnRepeat = document.getElementById('player-btn-repeat');
+  const playerBtnMute = document.getElementById('player-btn-mute');
+  const seekSlider = document.getElementById('playback-seek-slider');
+  const volumeSlider = document.getElementById('volume-slider');
 
-  if (btnNext) {
-    btnNext.addEventListener('click', () => {
-      const res = playQueueDLL.next();
-      sounds.playSkipSound();
-      playbackSeconds = 0;
-      logOperation('queue', 'NEXT_TRACK (O(1))', res.steps, res.message);
-      renderPlayQueueUI();
+  if (btnNext) btnNext.addEventListener('click', () => playNextTrack(false));
+  if (playerBtnNext) playerBtnNext.addEventListener('click', () => playNextTrack(false));
+
+  if (btnPrev) btnPrev.addEventListener('click', () => playPrevTrack());
+  if (playerBtnPrev) playerBtnPrev.addEventListener('click', () => playPrevTrack());
+
+  if (btnPlayPause) btnPlayPause.addEventListener('click', () => togglePlayPause());
+  if (playerBtnToggle) playerBtnToggle.addEventListener('click', () => togglePlayPause());
+
+  if (playerBtnShuffle) playerBtnShuffle.addEventListener('click', () => toggleShuffle());
+  if (playerBtnRepeat) playerBtnRepeat.addEventListener('click', () => cycleRepeatMode());
+  if (playerBtnMute) playerBtnMute.addEventListener('click', () => toggleMute());
+
+  if (seekSlider) {
+    seekSlider.addEventListener('input', (e) => {
+      isSeeking = true;
+      const pct = parseFloat(e.target.value) || 0;
+      const duration = getActiveDurationSeconds();
+      const targetSec = (pct / 100) * duration;
+      updateProgressUI(targetSec, duration);
+    });
+
+    seekSlider.addEventListener('change', (e) => {
+      const pct = parseFloat(e.target.value) || 0;
+      seekToPercent(pct);
+      isSeeking = false;
     });
   }
 
-  if (btnPrev) {
-    btnPrev.addEventListener('click', () => {
-      const res = playQueueDLL.prev();
-      sounds.playSkipSound();
-      playbackSeconds = 0;
-      logOperation('queue', 'PREV_TRACK (O(1))', res.steps, res.message);
-      renderPlayQueueUI();
-    });
-  }
-
-  if (btnPlayPause) {
-    btnPlayPause.addEventListener('click', () => {
-      isPlaying = !isPlaying;
-      btnPlayPause.textContent = isPlaying ? '⏸' : '▶';
-      if (isPlaying) sounds.playTrackSound();
+  if (volumeSlider) {
+    volumeSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      setVolume(isNaN(val) ? 0.75 : val);
     });
   }
 
@@ -998,16 +1175,23 @@ function setupEventListeners() {
       const title = document.getElementById('input-queue-title').value.trim();
       const artist = document.getElementById('input-queue-artist').value.trim();
       const actionType = document.getElementById('select-queue-action').value;
+      const picker = document.getElementById('select-queue-catalog');
+      const catalogMatch = resolveCatalogSong(title, picker ? picker.value : '');
 
       if (title && artist) {
         const track = {
           id: `q_${Date.now()}`,
+          catalogId: catalogMatch ? catalogMatch.catalogId : null,
           title,
           artist,
-          duration: '03:45',
-          album: 'Queued Single'
+          duration: catalogMatch ? catalogMatch.duration : '00:00',
+          durationSeconds: catalogMatch ? catalogMatch.durationSeconds : 0,
+          album: catalogMatch ? catalogMatch.album : 'Queued Single',
+          src: catalogMatch ? catalogMatch.src : null,
+          cover: catalogMatch ? catalogMatch.cover : DEFAULT_COVER_PATH
         };
 
+        const wasEmpty = playQueueDLL.length === 0;
         let res;
         if (actionType === 'PLAY_NEXT') {
           res = playQueueDLL.insertAfterCurrent(track);
@@ -1017,9 +1201,14 @@ function setupEventListeners() {
           logOperation('queue', 'APPEND_QUEUE (Insert at Tail, O(1))', res.steps, res.message);
         }
 
+        if (wasEmpty && playQueueDLL.current) {
+          loadTrack(playQueueDLL.current.track, false);
+        }
+
         sounds.playClickSound();
         document.getElementById('input-queue-title').value = '';
         document.getElementById('input-queue-artist').value = '';
+        if (picker) picker.value = '';
         renderPlayQueueUI();
       }
     });
@@ -1030,10 +1219,10 @@ function setupEventListeners() {
   if (btnSimulateAlert) {
     btnSimulateAlert.addEventListener('click', () => {
       const simulatedTitles = [
-        { title: 'New Single Out: Pritam', body: 'Pritam just released a fresh melody!', cat: 'Music' },
-        { title: 'Friend Activity: Sarvesh', body: 'Sarvesh shared "Kun Faya Kun" with you.', cat: 'Social' },
+        { title: 'New Single Out: Pritam', body: 'Pritam & Arijit Singh "Ilahi" is queued and ready to play!', cat: 'Music' },
+        { title: 'Friend Activity: Sarvesh', body: 'Sarvesh shared "For A Reason" by Karan Aujla with you.', cat: 'Social' },
         { title: 'Live Concert Alert', body: 'Arijit Singh Pune tour tickets now live!', cat: 'Event' },
-        { title: 'Daily Mix Refreshed', body: 'Max-Heap updated with 10 new tracks.', cat: 'Algo' }
+        { title: 'Daily Mix Refreshed', body: 'Max-Heap updated with 6 real local MP3 tracks.', cat: 'Algo' }
       ];
       const randomAlert = simulatedTitles[Math.floor(Math.random() * simulatedTitles.length)];
       const res = alertQueue.enqueue({
@@ -1093,19 +1282,27 @@ function setupEventListeners() {
       e.preventDefault();
       const title = document.getElementById('input-pl-title').value.trim();
       const artist = document.getElementById('input-pl-artist').value.trim();
+      const picker = document.getElementById('select-playlist-catalog');
+      const catalogMatch = resolveCatalogSong(title, picker ? picker.value : '');
 
       if (title && artist) {
         const track = {
           id: `p_${Date.now()}`,
+          catalogId: catalogMatch ? catalogMatch.catalogId : null,
           title,
           artist,
-          duration: '03:40'
+          duration: catalogMatch ? catalogMatch.duration : '00:00',
+          durationSeconds: catalogMatch ? catalogMatch.durationSeconds : 0,
+          album: catalogMatch ? catalogMatch.album : 'Playlist Track',
+          src: catalogMatch ? catalogMatch.src : null,
+          cover: catalogMatch ? catalogMatch.cover : DEFAULT_COVER_PATH
         };
         const res = playlistEditor.addTrack(track);
         sounds.playClickSound();
         logOperation('playlist', 'ADD_TRACK (Pushed Inverse to UndoStack, O(1))', res.steps, res.message);
         document.getElementById('input-pl-title').value = '';
         document.getElementById('input-pl-artist').value = '';
+        if (picker) picker.value = '';
         renderPlaylistUI();
       }
     });
@@ -1129,6 +1326,28 @@ function setupEventListeners() {
   });
 }
 
+function populateCatalogPickers() {
+  const pickers = document.querySelectorAll('.catalog-picker');
+  pickers.forEach(selectEl => {
+    SONG_CATALOG.forEach(song => {
+      const opt = document.createElement('option');
+      opt.value = song.catalogId;
+      opt.textContent = `${song.title} — ${song.artist} (${song.duration})`;
+      selectEl.appendChild(opt);
+    });
+
+    selectEl.addEventListener('change', () => {
+      const song = SONG_CATALOG.find(s => s.catalogId === selectEl.value);
+      const titleInput = document.getElementById(selectEl.dataset.titleTarget);
+      const artistInput = document.getElementById(selectEl.dataset.artistTarget);
+      if (song && titleInput && artistInput) {
+        titleInput.value = song.title;
+        artistInput.value = song.artist;
+      }
+    });
+  });
+}
+
 function setupKeyboardShortcuts() {
   window.addEventListener('keydown', (e) => {
     // Ctrl + Z for Undo
@@ -1140,6 +1359,11 @@ function setupKeyboardShortcuts() {
     if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
       e.preventDefault();
       handleRedo();
+    }
+    // Spacebar to toggle Play/Pause when not typing in a form control
+    if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(document.activeElement?.tagName)) {
+      e.preventDefault();
+      togglePlayPause();
     }
   });
 }
@@ -1163,14 +1387,81 @@ window.handleBoostTrack = (id, delta) => {
   renderHomeFeedUI();
 };
 
+window.handlePlayFeedTrack = (trackId) => {
+  const track = homeFeedHeap.heap.find(t => t.id === trackId);
+  if (!track) return;
+  playTrackThroughQueue(track, 'feed');
+};
+
+window.handleQueueFromFeed = (trackId) => {
+  const track = homeFeedHeap.heap.find(t => t.id === trackId);
+  if (!track) return;
+  const cloned = { ...track, id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` };
+  const wasEmpty = playQueueDLL.length === 0;
+  const res = playQueueDLL.append(cloned);
+  if (wasEmpty && playQueueDLL.current) {
+    loadTrack(playQueueDLL.current.track, false);
+  }
+  sounds.playClickSound();
+  logOperation('feed', 'QUEUE_FROM_HEAP (O(1))', res.steps, `Sent "${track.title}" from Max-Heap feed to Play Queue tail.`);
+  logOperation('queue', 'APPEND_QUEUE (From Feed, O(1))', res.steps, res.message);
+  renderPlayQueueUI();
+};
+
+window.handleAddToPlaylistFromFeed = (trackId) => {
+  const track = homeFeedHeap.heap.find(t => t.id === trackId);
+  if (!track) return;
+  const cloned = { ...track, id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` };
+  const res = playlistEditor.addTrack(cloned);
+  sounds.playClickSound();
+  logOperation('feed', 'ADD_TO_PLAYLIST (O(1))', res.steps, `Added "${track.title}" from Max-Heap feed to Playlist.`);
+  logOperation('playlist', 'ADD_TRACK (From Feed, O(1))', res.steps, res.message);
+  renderPlaylistUI();
+};
+
+window.handlePlayPlaylistTrack = (idx) => {
+  const tracks = playlistEditor.getTracks();
+  const track = tracks[idx];
+  if (!track) return;
+  playTrackThroughQueue(track, 'playlist');
+};
+
+function playTrackThroughQueue(track, sourceModule) {
+  const dllArray = playQueueDLL.toArray();
+  const existing = dllArray.find(item =>
+    (track.catalogId && item.track.catalogId === track.catalogId) ||
+    (item.track.title.toLowerCase() === track.title.toLowerCase() &&
+      item.track.artist.toLowerCase() === track.artist.toLowerCase())
+  );
+
+  let steps = 1;
+  if (existing) {
+    const res = playQueueDLL.setCurrent(existing.node);
+    steps = res.steps;
+    logOperation('queue', 'SYNC_PLAY_EXISTING (O(1))', steps, `Switched DLL current pointer to "${existing.track.title}".`);
+  } else {
+    const cloned = { ...track, id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` };
+    const insertRes = playQueueDLL.insertAfterCurrent(cloned);
+    const setRes = playQueueDLL.setCurrent(insertRes.node);
+    steps = insertRes.steps + setRes.steps;
+    logOperation('queue', 'INSERT_AND_PLAY (O(1))', steps, `Inserted "${cloned.title}" into DLL and set as CURRENT.`);
+  }
+
+  if (sourceModule === 'feed' || sourceModule === 'playlist') {
+    logOperation(sourceModule, 'PLAY_TRACK', steps, `Started playing "${track.title}" via DoublyLinkedList queue.`);
+  }
+
+  loadTrack(playQueueDLL.current.track, true);
+  renderPlayQueueUI();
+}
+
 window.handleSetCurrentNode = (nodeId) => {
   const dllArray = playQueueDLL.toArray();
   const match = dllArray.find(item => item.node.id === nodeId);
   if (match) {
     const res = playQueueDLL.setCurrent(match.node);
-    sounds.playTrackSound();
-    playbackSeconds = 0;
     logOperation('queue', 'SET_CURRENT_TRACK (O(1))', res.steps, res.message);
+    loadTrack(match.node.track, true);
     renderPlayQueueUI();
   }
 };
@@ -1179,9 +1470,19 @@ window.handleRemoveNode = (nodeId) => {
   const dllArray = playQueueDLL.toArray();
   const match = dllArray.find(item => item.node.id === nodeId);
   if (match) {
+    const wasCurrent = playQueueDLL.current === match.node;
+    const wasPlaying = isPlaying;
     const res = playQueueDLL.removeNode(match.node);
+    shufflePlayedNodeIds.delete(nodeId);
     sounds.playClickSound();
     logOperation('queue', 'REMOVE_NODE (Pointer Relinking, O(1))', res.steps, res.message);
+    if (wasCurrent) {
+      if (playQueueDLL.current) {
+        loadTrack(playQueueDLL.current.track, wasPlaying);
+      } else {
+        loadTrack(null, false);
+      }
+    }
     renderPlayQueueUI();
   }
 };
@@ -1218,40 +1519,408 @@ function handleRedo() {
   }
 }
 
-// ----------------------------------------------------------------------------
-// NOW PLAYING PROGRESS BAR SIMULATION
-// ----------------------------------------------------------------------------
-function startPlaybackProgressSimulation() {
-  if (playbackInterval) clearInterval(playbackInterval);
+window.closeAllModals = closeAllModals;
 
-  playbackInterval = setInterval(() => {
-    if (!isPlaying) return;
-
-    playbackSeconds++;
-    const totalSeconds = 240; // 4 minutes simulated track
-    if (playbackSeconds >= totalSeconds) {
-      // Auto-advance to next track in DLL
-      playQueueDLL.next();
-      sounds.playTrackSound();
-      playbackSeconds = 0;
+// ----------------------------------------------------------------------------
+// HTML5 AUDIO PLAYBACK ENGINE
+// ----------------------------------------------------------------------------
+function setupAudioPlayerListeners() {
+  audioPlayer.addEventListener('loadedmetadata', () => {
+    const duration = audioPlayer.duration;
+    if (Number.isFinite(duration) && duration > 0) {
+      const formatted = formatTime(duration);
+      if (playQueueDLL.current && playQueueDLL.current.track) {
+        playQueueDLL.current.track.duration = formatted;
+        playQueueDLL.current.track.durationSeconds = Math.round(duration);
+      }
+      updateProgressUI(audioPlayer.currentTime, duration);
       renderPlayQueueUI();
     }
+  });
 
-    const currentFormatted = formatTime(playbackSeconds);
-    const totalFormatted = formatTime(totalSeconds);
-    const pct = Math.min(100, (playbackSeconds / totalSeconds) * 100);
+  audioPlayer.addEventListener('timeupdate', () => {
+    if (isSeeking) return;
+    const duration = getActiveDurationSeconds();
+    updateProgressUI(audioPlayer.currentTime || 0, duration);
+  });
 
-    const currentTimeEl = document.getElementById('playback-current-time');
-    const totalTimeEl = document.getElementById('playback-total-time');
-    const progressBar = document.getElementById('playback-progress-bar');
+  audioPlayer.addEventListener('play', () => {
+    isPlaying = true;
+    playbackErrorMsg = '';
+    updatePlayerControlsUI();
+    renderPlayQueueUI();
+  });
 
-    if (currentTimeEl) currentTimeEl.textContent = currentFormatted;
-    if (totalTimeEl) totalTimeEl.textContent = totalFormatted;
-    if (progressBar) progressBar.style.width = `${pct}%`;
-  }, 1000);
+  audioPlayer.addEventListener('pause', () => {
+    isPlaying = false;
+    updatePlayerControlsUI();
+    renderPlayQueueUI();
+  });
+
+  audioPlayer.addEventListener('ended', () => {
+    playNextTrack(true);
+  });
+
+  audioPlayer.addEventListener('error', () => {
+    // Ignore error events when source was intentionally cleared
+    if (!loadedTrackSrc) return;
+    const mediaError = audioPlayer.error;
+    const errorCodeMap = {
+      1: 'Audio loading was aborted.',
+      2: 'Network error while fetching audio file.',
+      3: 'Audio file could not be decoded.',
+      4: 'Audio file missing or unsupported format.'
+    };
+    const reason = (mediaError && errorCodeMap[mediaError.code]) || 'Audio playback failed.';
+    playbackErrorMsg = reason;
+    isPlaying = false;
+    const trackTitle = playQueueDLL.current?.track?.title || 'Unknown Track';
+    logOperation('queue', 'AUDIO_ERROR', 1, `Failed to load "${trackTitle}": ${reason}`);
+    updatePlayerControlsUI();
+    renderPlayQueueUI();
+  });
+}
+
+function getActiveDurationSeconds() {
+  if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+    return audioPlayer.duration;
+  }
+  return playQueueDLL.current?.track?.durationSeconds || 0;
+}
+
+function loadTrack(track, autoPlay = false) {
+  playbackErrorMsg = '';
+
+  if (!track) {
+    audioPlayer.pause();
+    loadedTrackSrc = null;
+    audioPlayer.removeAttribute('src');
+    audioPlayer.load();
+    isPlaying = false;
+    updateProgressUI(0, 0);
+    updatePlayerControlsUI();
+    renderPlayQueueUI();
+    return;
+  }
+
+  if (playQueueDLL.current) {
+    shufflePlayedNodeIds.add(playQueueDLL.current.id);
+  }
+
+  if (!track.src) {
+    audioPlayer.pause();
+    loadedTrackSrc = null;
+    audioPlayer.removeAttribute('src');
+    audioPlayer.load();
+    isPlaying = false;
+    playbackErrorMsg = 'No MP3 file linked for this custom track.';
+    logOperation('queue', 'AUDIO_UNAVAILABLE', 1, `"${track.title}" has metadata only (no MP3 file in assets/songs).`);
+    updateProgressUI(0, track.durationSeconds || 0);
+    updatePlayerControlsUI();
+    renderPlayQueueUI();
+    return;
+  }
+
+  const encodedSrc = encodeURI(track.src);
+  if (loadedTrackSrc !== encodedSrc) {
+    audioPlayer.pause();
+    loadedTrackSrc = encodedSrc;
+    audioPlayer.src = encodedSrc;
+    audioPlayer.load();
+  } else {
+    audioPlayer.currentTime = 0;
+  }
+
+  updateProgressUI(0, track.durationSeconds || 0);
+  updatePlayerControlsUI();
+
+  if (autoPlay) {
+    playCurrentAudio();
+  }
+}
+
+function playCurrentAudio() {
+  if (!playQueueDLL.current && playQueueDLL.head) {
+    playQueueDLL.setCurrent(playQueueDLL.head);
+  }
+  const track = playQueueDLL.current?.track;
+  if (!track) {
+    logOperation('queue', 'PLAY_SKIPPED', 1, 'Play queue is empty. Add a track to begin playback.');
+    return;
+  }
+
+  if (!track.src) {
+    playbackErrorMsg = 'No MP3 file linked for this custom track.';
+    isPlaying = false;
+    logOperation('queue', 'AUDIO_ERROR', 1, `Cannot play "${track.title}": no MP3 path available.`);
+    updatePlayerControlsUI();
+    renderPlayQueueUI();
+    return;
+  }
+
+  const encodedSrc = encodeURI(track.src);
+  if (loadedTrackSrc !== encodedSrc) {
+    loadTrack(track, true);
+    return;
+  }
+
+  playbackErrorMsg = '';
+  const playPromise = audioPlayer.play();
+  if (playPromise && typeof playPromise.then === 'function') {
+    playPromise
+      .then(() => {
+        isPlaying = true;
+        updatePlayerControlsUI();
+        renderPlayQueueUI();
+      })
+      .catch((err) => {
+        if (err && err.name === 'AbortError') return;
+        isPlaying = false;
+        playbackErrorMsg = err?.message || 'Playback blocked or failed.';
+        logOperation('queue', 'PLAYBACK_ERROR', 1, `Could not play "${track.title}": ${playbackErrorMsg}`);
+        updatePlayerControlsUI();
+        renderPlayQueueUI();
+      });
+  }
+}
+
+function pauseCurrentAudio() {
+  audioPlayer.pause();
+  isPlaying = false;
+  updatePlayerControlsUI();
+  renderPlayQueueUI();
+}
+
+function togglePlayPause() {
+  if (!playQueueDLL.current && playQueueDLL.head) {
+    const res = playQueueDLL.setCurrent(playQueueDLL.head);
+    loadTrack(playQueueDLL.head.track, true);
+    logOperation('queue', 'PLAY_AUDIO (O(1))', res.steps, `Started playing "${playQueueDLL.head.track.title}".`);
+    renderPlayQueueUI();
+    return;
+  }
+
+  if (isPlaying) {
+    pauseCurrentAudio();
+    const title = playQueueDLL.current?.track?.title || 'Current Track';
+    logOperation('queue', 'PAUSE_AUDIO', 1, `Paused "${title}" at ${formatTime(audioPlayer.currentTime || 0)}.`);
+  } else {
+    playCurrentAudio();
+    const title = playQueueDLL.current?.track?.title || 'Current Track';
+    logOperation('queue', 'PLAY_AUDIO', 1, `Playing "${title}".`);
+  }
+}
+
+function playNextTrack(isAutoAdvance = false) {
+  if (playQueueDLL.length === 0) {
+    loadTrack(null, false);
+    return;
+  }
+
+  // Repeat One: replay current track when it ends automatically
+  if (isAutoAdvance && repeatMode === 'one' && playQueueDLL.current) {
+    audioPlayer.currentTime = 0;
+    playCurrentAudio();
+    logOperation('queue', 'REPEAT_ONE (O(1))', 1, `Replaying "${playQueueDLL.current.track.title}" in Repeat-One mode.`);
+    renderPlayQueueUI();
+    return;
+  }
+
+  // Shuffle Mode: pick an unplayed node from DLL (or reset pool on Repeat All / manual skip)
+  if (shuffleMode && playQueueDLL.length > 1) {
+    const allNodes = playQueueDLL.toArray().map(item => item.node);
+    if (playQueueDLL.current) {
+      shufflePlayedNodeIds.add(playQueueDLL.current.id);
+    }
+
+    let candidates = allNodes.filter(n => !shufflePlayedNodeIds.has(n.id));
+    if (candidates.length === 0) {
+      if (isAutoAdvance && repeatMode === 'off') {
+        pauseCurrentAudio();
+        audioPlayer.currentTime = 0;
+        updateProgressUI(0, getActiveDurationSeconds());
+        logOperation('queue', 'SHUFFLE_COMPLETE', 1, 'Finished all tracks in shuffled queue.');
+        return;
+      }
+      shufflePlayedNodeIds.clear();
+      candidates = allNodes.filter(n => n !== playQueueDLL.current);
+    }
+
+    const randomNode = candidates[Math.floor(Math.random() * candidates.length)];
+    const res = playQueueDLL.setCurrent(randomNode);
+    loadTrack(randomNode.track, true);
+    logOperation('queue', 'SHUFFLE_NEXT (O(1))', res.steps, `Shuffled to "${randomNode.track.title}".`);
+    renderPlayQueueUI();
+    return;
+  }
+
+  // Sequential DoublyLinkedList traversal
+  const res = playQueueDLL.next();
+  if (res.success && res.current) {
+    loadTrack(res.current.track, true);
+    logOperation('queue', isAutoAdvance ? 'AUTO_ADVANCE (O(1))' : 'NEXT_TRACK (O(1))', res.steps, res.message);
+  } else if (repeatMode === 'all' && playQueueDLL.head) {
+    const wrapRes = playQueueDLL.setCurrent(playQueueDLL.head);
+    loadTrack(playQueueDLL.head.track, true);
+    logOperation('queue', 'REPEAT_ALL_LOOP (O(1))', wrapRes.steps, `Looped from TAIL back to HEAD: "${playQueueDLL.head.track.title}".`);
+  } else if (isAutoAdvance) {
+    pauseCurrentAudio();
+    audioPlayer.currentTime = 0;
+    updateProgressUI(0, getActiveDurationSeconds());
+    logOperation('queue', 'QUEUE_ENDED', 1, 'Reached tail of DoublyLinkedList queue. Playback stopped.');
+  } else {
+    logOperation('queue', 'NEXT_TRACK (O(1))', res.steps, res.message);
+  }
+
+  renderPlayQueueUI();
+}
+
+function playPrevTrack() {
+  if (playQueueDLL.length === 0) return;
+
+  if (playQueueDLL.current && playQueueDLL.current.prev) {
+    const res = playQueueDLL.prev();
+    loadTrack(res.current.track, true);
+    logOperation('queue', 'PREV_TRACK (O(1))', res.steps, res.message);
+  } else if (repeatMode === 'all' && playQueueDLL.tail) {
+    const wrapRes = playQueueDLL.setCurrent(playQueueDLL.tail);
+    loadTrack(playQueueDLL.tail.track, true);
+    logOperation('queue', 'REPEAT_ALL_PREV (O(1))', wrapRes.steps, `Wrapped from HEAD to TAIL: "${playQueueDLL.tail.track.title}".`);
+  } else if (playQueueDLL.current) {
+    audioPlayer.currentTime = 0;
+    updateProgressUI(0, getActiveDurationSeconds());
+    logOperation('queue', 'PREV_TRACK (O(1))', 1, 'Already at head of play queue — restarted current track.');
+  }
+
+  renderPlayQueueUI();
+}
+
+function toggleShuffle() {
+  shuffleMode = !shuffleMode;
+  shufflePlayedNodeIds.clear();
+  if (shuffleMode && playQueueDLL.current) {
+    shufflePlayedNodeIds.add(playQueueDLL.current.id);
+  }
+  updatePlayerControlsUI();
+  logOperation('queue', 'SHUFFLE_MODE', 1, `Shuffle ${shuffleMode ? 'enabled' : 'disabled'}.`);
+}
+
+function cycleRepeatMode() {
+  const order = ['off', 'all', 'one'];
+  const nextIdx = (order.indexOf(repeatMode) + 1) % order.length;
+  repeatMode = order[nextIdx];
+  updatePlayerControlsUI();
+  const labels = { off: 'Off', all: 'Repeat Queue (All)', one: 'Repeat Current Track (One)' };
+  logOperation('queue', 'REPEAT_MODE', 1, `Repeat mode set to: ${labels[repeatMode]}.`);
+}
+
+function seekToPercent(pct) {
+  const duration = getActiveDurationSeconds();
+  if (!duration || duration <= 0) return;
+  const clampedPct = Math.max(0, Math.min(100, pct));
+  const targetSec = (clampedPct / 100) * duration;
+  if (loadedTrackSrc) {
+    audioPlayer.currentTime = targetSec;
+  }
+  updateProgressUI(targetSec, duration);
+  logOperation('queue', 'SEEK_AUDIO', 1, `Seeked to ${formatTime(targetSec)} / ${formatTime(duration)}.`);
+}
+
+function setVolume(val) {
+  const clamped = Math.max(0, Math.min(1, val));
+  audioPlayer.volume = clamped;
+  if (clamped > 0) {
+    audioPlayer.muted = false;
+    lastVolumeBeforeMute = clamped;
+  }
+  updateVolumeUI();
+}
+
+function toggleMute() {
+  if (audioPlayer.muted || audioPlayer.volume === 0) {
+    audioPlayer.muted = false;
+    if (audioPlayer.volume === 0) {
+      audioPlayer.volume = lastVolumeBeforeMute > 0 ? lastVolumeBeforeMute : 0.75;
+    }
+    logOperation('queue', 'UNMUTE_AUDIO', 1, `Audio unmuted (Volume: ${Math.round(audioPlayer.volume * 100)}%).`);
+  } else {
+    lastVolumeBeforeMute = audioPlayer.volume;
+    audioPlayer.muted = true;
+    logOperation('queue', 'MUTE_AUDIO', 1, 'Audio muted.');
+  }
+  updateVolumeUI();
+}
+
+function updateProgressUI(currentSec, totalSec) {
+  const safeTotal = Number.isFinite(totalSec) && totalSec > 0 ? totalSec : 0;
+  const safeCurrent = Number.isFinite(currentSec) && currentSec >= 0 ? Math.min(currentSec, safeTotal || currentSec) : 0;
+  const pct = safeTotal > 0 ? Math.min(100, (safeCurrent / safeTotal) * 100) : 0;
+
+  const currentTimeEl = document.getElementById('playback-current-time');
+  const totalTimeEl = document.getElementById('playback-total-time');
+  const progressBar = document.getElementById('playback-progress-bar');
+  const seekSlider = document.getElementById('playback-seek-slider');
+
+  if (currentTimeEl) currentTimeEl.textContent = formatTime(safeCurrent);
+  if (totalTimeEl) totalTimeEl.textContent = formatTime(safeTotal);
+  if (progressBar) progressBar.style.width = `${pct}%`;
+  if (seekSlider && !isSeeking) seekSlider.value = pct.toFixed(1);
+}
+
+function updateVolumeUI() {
+  const effectiveVol = audioPlayer.muted ? 0 : audioPlayer.volume;
+  const pct = Math.round(effectiveVol * 100);
+
+  const volFill = document.getElementById('volume-fill-bar');
+  const volSlider = document.getElementById('volume-slider');
+  const muteBtn = document.getElementById('player-btn-mute');
+
+  if (volFill) volFill.style.width = `${pct}%`;
+  if (volSlider) volSlider.value = effectiveVol.toFixed(2);
+  if (muteBtn) {
+    if (audioPlayer.muted || effectiveVol === 0) {
+      muteBtn.textContent = '🔇';
+      muteBtn.title = 'Unmute';
+    } else if (effectiveVol < 0.35) {
+      muteBtn.textContent = '🔈';
+      muteBtn.title = `Volume: ${pct}% (Click to Mute)`;
+    } else if (effectiveVol < 0.7) {
+      muteBtn.textContent = '🔉';
+      muteBtn.title = `Volume: ${pct}% (Click to Mute)`;
+    } else {
+      muteBtn.textContent = '🔊';
+      muteBtn.title = `Volume: ${pct}% (Click to Mute)`;
+    }
+  }
+}
+
+function updatePlayerControlsUI() {
+  const icon = isPlaying ? '⏸' : '▶';
+  const btnPlayPause = document.getElementById('btn-play-pause');
+  const playerBtnToggle = document.getElementById('player-btn-toggle');
+  const shuffleBtn = document.getElementById('player-btn-shuffle');
+  const repeatBtn = document.getElementById('player-btn-repeat');
+
+  if (btnPlayPause) btnPlayPause.textContent = icon;
+  if (playerBtnToggle) playerBtnToggle.textContent = icon;
+
+  if (shuffleBtn) {
+    shuffleBtn.classList.toggle('active-mode', shuffleMode);
+    shuffleBtn.setAttribute('aria-pressed', String(shuffleMode));
+    shuffleBtn.title = `Shuffle: ${shuffleMode ? 'On' : 'Off'}`;
+  }
+
+  if (repeatBtn) {
+    repeatBtn.classList.toggle('active-mode', repeatMode !== 'off');
+    repeatBtn.setAttribute('aria-pressed', String(repeatMode !== 'off'));
+    repeatBtn.textContent = repeatMode === 'one' ? '🔂' : '🔁';
+    const repeatTitles = { off: 'Repeat: Off', all: 'Repeat: Queue (All)', one: 'Repeat: Track (One)' };
+    repeatBtn.title = repeatTitles[repeatMode];
+  }
 }
 
 function formatTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '00:00';
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
