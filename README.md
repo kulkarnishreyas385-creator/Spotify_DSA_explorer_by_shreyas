@@ -81,19 +81,3 @@ This is a zero-build static site (pure HTML, CSS, and Vanilla JS):
 1. Import the GitHub repository (`Spotify_DSA_explorer_by_shreyas`) in Vercel.
 2. Leave **Framework Preset** as `Other` and **Build Command** empty.
 3. Set **Output Directory** to `.` (root) and click **Deploy**.
-
----
-
-## Team Members
-**Zeal College of Engineering and Research, Pune** — *S.Y. B.Tech Computer Engineering (Data Structures Activity 3)*
-
-- Yash Salunke
-- Atharv Dagade
-- Prajyot Jumde
-- Tanmay Chandak
-- Atharv Bodke
-- Sangameshwar Patil
-- Paras Hiradeve
-- Sarvesh Bhadre
-- Shreyas Kulkarni
-- Rohan Dhaygude
